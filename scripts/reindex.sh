@@ -141,7 +141,6 @@ url_encode() {
         case "$character" in
             [a-zA-Z0-9.~_-]) result="$result$character" ;;
             *)
-                # Bash 3.2 can report UTF-8 bytes as signed integers.
                 printf -v byte '%d' "'$character"
                 printf -v encoded '%%%02X' "$((byte & 255))"
                 result="$result$encoded"
@@ -243,7 +242,6 @@ render_entries() {
 
 render_homepage() {
     local line='' ending inside=false
-    # Preserve bytes outside the markers, including CRLF and a missing final newline.
     while :; do
         ending=''
         if IFS= read -r line; then
@@ -289,7 +287,7 @@ $MARKER
     <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
     <title>~25_dawid$(html_escape "$location")</title>
     <link rel="author" type="text/plain" href="${assets}humans.txt">
-    <link rel="icon" type="image/svg+xml" href="https://wierzba.wzks.uj.edu.pl/~25_dawid/dh/web/media/UJ_favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="https://wierzba.wzks.uj.edu.pl/~25_dawid/dh/web/media/FD.svg">
     <link rel="stylesheet" href="${assets}dh/web/media/index.css">
     <script src="${assets}dh/web/media/index.js" defer></script>
 </head>
@@ -300,7 +298,10 @@ $MARKER
     </nav>
     <header>
         <div>
-            <h1>~25_dawid$(html_escape "$location")</h1>
+            <h1 class="page-title">
+                <img class="title-logo" src="${assets}dh/web/media/FD.svg" alt="Logo FD" width="32" height="32">
+                <span>~25_dawid$(html_escape "$location")</span>
+            </h1>
             <p>Pliki i katalogi laboratoryjne</p>
         </div>
         <button id="theme-toggle" type="button" aria-label="W&#322;&#261;cz jasny motyw">
@@ -322,12 +323,12 @@ $MARKER
 HTML
     if [[ "$directory" == "$PROJECT_ROOT" ]]; then
         cat <<'HTML'
-    <pre class="wierzba-logo" tabindex="0" role="img" aria-label="Wierzba - Katedra Lingwistyki Komputerowej Uniwersytetu Jagiellonskiego; administrator: admin@epi.uj.edu.pl">                                        :
+    <pre class="wierzba-logo" tabindex="0" role="img" aria-label="Wierzba - Katedra Lingwistyki Komputerowej Uniwersytetu Jagiellonskiego; Franciszek Dawid; kontakt: franciszek.dawid@student.uj.edu.pl">                                        :
           _                _            : Katedra Lingwistyki Komputerowej
   _    _ (_) ___ _ __ ____| |__   __ _  : Uniwersytetu Jagiellonskiego
  | |  | || |/ _ \ '__|_  /| '_ \ / _` | :
- |  /\  || |  __/ |   / / | |_) | (_| | : administrator: admin@epi.uj.edu.pl
-  \_/\_/ |_|\___|_|  /___||_.__/ \__,_| :
+ |  /\  || |  __/ |   / / | |_) | (_| | :Franciszek Dawid, Elektroniczny Przetwarzanie Informacji, :student:
+  \_/\_/ |_|\___|_|  /___||_.__/ \__,_| :kontakt: franciszek.dawid@student.uj.edu.pl
                                         :</pre>
 HTML
     fi
@@ -435,7 +436,7 @@ fi
 for directory in "${DIRECTORIES[@]}"; do
     validate_output "$directory"
 done
-for asset in index.css index.js; do
+for asset in index.css index.js FD.svg; do
     [[ -f "$PROJECT_ROOT/dh/web/media/$asset" ]] || die "Brak zasobu: dh/web/media/$asset"
 done
 if stat -c '%s' "$SCRIPT_DIR/reindex.sh" >/dev/null 2>&1; then

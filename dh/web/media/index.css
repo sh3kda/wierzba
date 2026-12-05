@@ -117,6 +117,16 @@ header p {
     transition: opacity 0.22s ease-in-out 0.12s;
 }
 
+.page-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.title-logo {
+    flex-shrink: 0;
+}
+
 .mode-sun,
 body.dark-theme .mode-moon {
     opacity: 1;
