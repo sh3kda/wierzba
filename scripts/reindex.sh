@@ -298,10 +298,7 @@ $MARKER
     </nav>
     <header>
         <div>
-            <h1 class="page-title">
-                <img class="title-logo" src="${assets}dh/web/media/FD.svg" alt="Logo FD" width="96" height="96">
-                <span>~25_dawid$(html_escape "$location")</span>
-            </h1>
+            <h1>~25_dawid$(html_escape "$location")</h1>
             <p>Pliki i katalogi laboratoryjne</p>
         </div>
         <button id="theme-toggle" type="button" aria-label="W&#322;&#261;cz jasny motyw">

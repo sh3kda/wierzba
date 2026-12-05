@@ -95,12 +95,13 @@ test('recursive indexing covers public folders, sizes, assets, exclusions and re
         assert.ok(!html.includes('[DIR]') && !html.includes('[FILE]'));
         const serverPath = `~25_dawid/${directory ? directory + '/' : ''}`;
         if (directory === 'dh') {
-            assert.ok(html.includes(`<h1>${serverPath}</h1>`));
-        } else {
             assert.ok(html.includes('<h1 class="page-title">'));
             assert.ok(html.includes('class="title-logo"'));
-            assert.ok(html.includes('width="96" height="96"'));
-            assert.ok(html.includes(`<span>${serverPath}</span>`));
+            assert.ok(html.includes('width="128" height="128"'));
+            assert.ok(html.includes(`<p class="directory-path">${serverPath}</p>`));
+        } else {
+            assert.ok(html.includes(`<h1>${serverPath}</h1>`));
+            assert.ok(!html.includes('class="title-logo"'));
         }
         assert.ok(html.includes(`<title>${serverPath}</title>`));
         assert.ok(!html.includes('Index of'));
@@ -194,7 +195,7 @@ test('single-folder indexing and absolute paths have consistent semantics', t =>
     project.run(['--', 'web']);
     assert.equal(project.index('web'), before);
     project.run();
-    assert.ok(project.index().includes('<span>~25_dawid/</span>'));
+    assert.ok(project.index().includes('<h1>~25_dawid/</h1>'));
 });
 
 test('unmarked pages are protected before any recursive or new-folder writes', t => {
@@ -373,6 +374,23 @@ test('human file sizes use decimal B, KB, MB and GB at the exact unit thresholds
         assert.ok(html.includes(`data-bytes="${bytes}" title="${bytes} B">${display}</span>`), `${bytes}: ${display}`);
     }
     assert.doesNotMatch(html, /\b[KMGTPE]iB\b/);
+});
+
+test('personal greeting pairs the FD logo above the directory path', () => {
+    const homepage = fs.readFileSync(path.join(sourceRoot, 'dh/index.html'), 'utf8');
+    const titleStart = homepage.indexOf('<h1 class="page-title">');
+    const pathStart = homepage.indexOf('<p class="directory-path">');
+    assert.ok(titleStart >= 0 && pathStart > titleStart);
+    const title = homepage.slice(titleStart, pathStart);
+    assert.ok(title.includes('<img class="title-logo" src="./web/media/FD.svg" alt="Logo FD" width="128" height="128">'));
+    assert.ok(title.includes('<span>Cześć!</span>'));
+
+    const css = fs.readFileSync(path.join(sourceRoot, 'dh/web/media/index.css'), 'utf8');
+    const titleStyles = css.match(/\.page-title \{([^}]+)\}/)[1];
+    const logoStyles = css.match(/\.title-logo \{([^}]+)\}/)[1];
+    assert.match(titleStyles, /font-size:\s*clamp\(3rem, 8vw, 4\.5rem\)/);
+    assert.match(logoStyles, /width:\s*128px/);
+    assert.match(logoStyles, /height:\s*128px/);
 });
 
 test('preserved pages share the theme, filter and favicon; VS Code tasks use process arguments', () => {
