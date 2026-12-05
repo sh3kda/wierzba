@@ -98,6 +98,8 @@ test('recursive indexing covers public folders, sizes, assets, exclusions and re
             assert.ok(html.includes(`<h1>${serverPath}</h1>`));
         } else {
             assert.ok(html.includes('<h1 class="page-title">'));
+            assert.ok(html.includes('class="title-logo"'));
+            assert.ok(html.includes('width="96" height="96"'));
             assert.ok(html.includes(`<span>${serverPath}</span>`));
         }
         assert.ok(html.includes(`<title>${serverPath}</title>`));
