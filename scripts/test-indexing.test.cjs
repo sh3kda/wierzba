@@ -7,11 +7,12 @@ const { test } = require('node:test');
 
 const sourceRoot = path.resolve(__dirname, '..');
 const favicon = '<link rel="icon" type="image/svg+xml" href="https://wierzba.wzks.uj.edu.pl/~25_dawid/dh/web/media/UJ_favicon.svg">';
+const generatedFavicon = '<link rel="icon" type="image/svg+xml" href="https://wierzba.wzks.uj.edu.pl/~25_dawid/dh/web/media/FD.svg">';
 
 function fixture(t) {
     const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'wierzba-index-test-')));
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-    for (const file of ['index.html', 'dh/index.html', 'scripts/reindex.sh', 'dh/web/media/index.css', 'dh/web/media/index.js']) {
+    for (const file of ['index.html', 'dh/index.html', 'scripts/reindex.sh', 'dh/web/media/index.css', 'dh/web/media/index.js', 'dh/web/media/FD.svg']) {
         fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
         fs.copyFileSync(path.join(sourceRoot, file), path.join(root, file));
     }
@@ -85,7 +86,7 @@ test('recursive indexing covers public folders, sizes, assets, exclusions and re
         assert.ok(html.includes('<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">'));
         const authorUrl = html.match(/<link rel="author" type="text\/plain" href="([^"]+)">/)[1];
         assert.equal(path.resolve(project.root, directory, authorUrl), path.join(project.root, 'humans.txt'));
-        assert.ok(html.includes(favicon));
+        assert.ok(html.includes(generatedFavicon));
         assert.equal(entryLinks(html)[0], '../');
         assert.ok(html.includes('<strong>../</strong>'));
         assert.ok(html.includes('id="dir-filter"'));
@@ -93,7 +94,12 @@ test('recursive indexing covers public folders, sizes, assets, exclusions and re
         assert.ok(!html.includes(project.root));
         assert.ok(!html.includes('[DIR]') && !html.includes('[FILE]'));
         const serverPath = `~25_dawid/${directory ? directory + '/' : ''}`;
-        assert.ok(html.includes(`<h1>${serverPath}</h1>`));
+        if (directory === 'dh') {
+            assert.ok(html.includes(`<h1>${serverPath}</h1>`));
+        } else {
+            assert.ok(html.includes('<h1 class="page-title">'));
+            assert.ok(html.includes(`<span>${serverPath}</span>`));
+        }
         assert.ok(html.includes(`<title>${serverPath}</title>`));
         assert.ok(!html.includes('Index of'));
         for (const [pattern, asset] of [
@@ -186,7 +192,7 @@ test('single-folder indexing and absolute paths have consistent semantics', t =>
     project.run(['--', 'web']);
     assert.equal(project.index('web'), before);
     project.run();
-    assert.ok(project.index().includes('<h1>~25_dawid/</h1>'));
+    assert.ok(project.index().includes('<span>~25_dawid/</span>'));
 });
 
 test('unmarked pages are protected before any recursive or new-folder writes', t => {
@@ -298,7 +304,7 @@ test('.noindex preserves entire websites and descendants, including with --force
         assert.equal(fs.statSync(path.join(project.root, protectedPath, 'index.html')).mtimeMs, modifiedBefore);
         assert.ok(!fs.existsSync(path.join(project.root, protectedPath, 'assets/sub/index.html')));
         assert.ok(entryLinks(project.index('web/laby')).includes('./projekt/'));
-        assert.ok(project.index('web/laby/projekt-copy').includes('<h1>~25_dawid/web/laby/projekt-copy/</h1>'));
+        assert.ok(project.index('web/laby/projekt-copy').includes('<span>~25_dawid/web/laby/projekt-copy/</span>'));
     }
     project.run(['--force', '--', protectedPath], 1);
     project.run(['--', `${protectedPath}/assets`], 1);
@@ -370,7 +376,7 @@ test('human file sizes use decimal B, KB, MB and GB at the exact unit thresholds
 test('preserved pages share the theme, filter and favicon; VS Code tasks use process arguments', () => {
     for (const relative of ['index.html', 'dh/index.html', 'dh/projekty/index.html']) {
         const html = fs.readFileSync(path.join(sourceRoot, relative), 'utf8');
-        assert.ok(html.includes(favicon));
+        assert.ok(html.includes(relative === 'dh/index.html' ? generatedFavicon : favicon));
         assert.ok(html.includes('<body class="dark-theme">'));
         assert.ok(html.includes('<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">'));
         const authorUrl = html.match(/<link rel="author" type="text\/plain" href="([^"]+)">/)[1];
@@ -477,7 +483,7 @@ test('root logo preserves ASCII art and link color across regeneration', t => {
     assert.ok(logo);
     assert.equal(logo[1].split('\n').length, 7);
     assert.ok(logo[1].includes('\\_/\\_/ |_|\\___|_|  /___||_.__/ \\__,_|'));
-    assert.ok(logo[1].includes('administrator: admin@epi.uj.edu.pl'));
+    assert.ok(logo[1].includes('kontakt: franciszek.dawid@student.uj.edu.pl'));
     assert.ok(!project.index('web').includes('wierzba-logo'));
     const before = project.index();
     project.run(['--recursive']);
