@@ -1,8 +1,11 @@
-# robots.txt for the Wierzba shared-host landing page
-# The index pages set noindex, nofollow and noarchive in HTML.
+# Wierzba — crawler policy
+# Host: wierzba.wzks.uj.edu.pl
+# This account is part of a shared-host environment.
+# robots.txt is an indexing advisory and does not provide access control.
 
 User-agent: *
 Disallow: /~25_dawid/
 
-# This file documents a scoped user-directory policy for shared-host crawlers.
-# It is not a filesystem or access-control mechanism.
+# Crawlers should respect the noindex, nofollow, noarchive and nosnippet
+# HTML directives and HTTP X-Robots-Tag headers used by public pages.
+# There is currently no public sitemap for this account.

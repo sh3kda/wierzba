@@ -64,6 +64,31 @@
         emptyState.hidden = visibleCount > 0;
     }
 
-    filterInput.addEventListener('input', filterEntries);
+    filterInput.addEventListener('input', () => {
+        filterEntries();
+        requestAnimationFrame(() => {
+            entries.forEach((entry, index) => {
+                if (!entry.hidden) {
+                    entry.style.setProperty('--entry-delay', `${Math.min(index * 25, 250)}ms`);
+                    entry.classList.remove('entry-animated');
+                    void entry.offsetWidth;
+                    entry.classList.add('entry-animated');
+                }
+            });
+        });
+    });
+
+    function animateEntries() {
+        entries.forEach((entry, index) => {
+            entry.style.setProperty('--entry-delay', `${Math.min(index * 35, 350)}ms`);
+            entry.classList.add('entry-animated');
+        });
+    }
+
+    toggleButton.addEventListener('pointerdown', () => toggleButton.classList.add('is-pressed'));
+    toggleButton.addEventListener('pointerup', () => toggleButton.classList.remove('is-pressed'));
+    toggleButton.addEventListener('pointerleave', () => toggleButton.classList.remove('is-pressed'));
+
+    animateEntries();
     filterEntries();
 })();
