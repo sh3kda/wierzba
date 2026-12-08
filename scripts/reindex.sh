@@ -299,14 +299,28 @@ $MARKER
 </head>
 <body class="dark-theme">
     <header>
+HTML
+    if [[ "$directory" == "$PROJECT_ROOT" ]]; then
+        cat <<'HTML'
         <div class="site-brand">
-            <img class="brand-logo" src="${assets}dh/web/media/FD.svg" alt="Logo Franciszka Dawida" width="64" height="64">
+            <img class="brand-logo" src="./dh/web/media/FD.svg" alt="Logo Franciszka Dawida" width="64" height="64">
             <div>
                 <h1>Wierzba</h1>
                 <p>Katedra Lingwistyki Komputerowej · Uniwersytet Jagielloński</p>
-                <p><a href="mailto:admn@wierzba.wzks.uj.edu.pl">admn@wierzba.wzks.uj.edu.pl</a></p>
+                <p><a href="mailto:admin@epi.uj.edu.pl">administrator: admin@epi.uj.edu.pl</a></p>
             </div>
         </div>
+HTML
+    else
+        folder_name="${directory##*/}"
+        cat <<HTML
+        <div class="site-brand folder-brand">
+            <img class="brand-logo" src="${assets}dh/web/media/FD.svg" alt="Logo Franciszka Dawida" width="96" height="96">
+            <h1>$(html_escape "$folder_name")</h1>
+        </div>
+HTML
+    fi
+    cat <<'HTML'
         <button id="theme-toggle" type="button" aria-label="W&#322;&#261;cz jasny motyw">
             <span class="theme-mode mode-sun" aria-hidden="true">
                 <svg class="theme-icon" viewBox="0 0 24 24" focusable="false">

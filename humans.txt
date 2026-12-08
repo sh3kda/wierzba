@@ -1,20 +1,23 @@
-/* TEAM */
+/* ABOUT */
 Author: Franciszek 'sh3kda' Dawid
-Role: student, developer and author of original content
+Role: Student, developer and author of original content
 Study: Elektroniczne Przetwarzanie Informacji
 Email: franciszek.dawid@student.uj.edu.pl
 GitHub: https://github.com/sh3kda
+Organization: https://github.com/GonsiorHack
 ORCID: https://orcid.org/0009-0003-3231-1807
+LinkedIn: https://www.linkedin.com/in/franciszek-dawid/
+crackmes.one: https://crackmes.one/user/callHestia
 
 /* PROJECT */
 Name: Wierzba
 Institution: WZiKS Uniwersytetu Jagiellońskiego
-Purpose: public portfolio and study materials
+Purpose: public portfolio, laboratory materials and study projects
 Repository: https://github.com/sh3kda/wierzba
 
 /* TECHNOLOGY */
 Markup: HTML5
-Styles: CSS with light and dark themes
+Styles: CSS with responsive light and dark themes
 Behavior: vanilla JavaScript
 Indexing: Bash scripts
 Deployment: SSH, rsync and Git
