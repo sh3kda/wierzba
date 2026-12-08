@@ -360,7 +360,13 @@ input:focus-visible,
 }
 
 .parent-entry .is-folder::before {
-    content: "↩ ";
+    content: "";
+}
+
+.parent-entry a,
+.parent-entry a:hover,
+.parent-entry a:focus-visible {
+    text-decoration: none;
 }
 
 .file-size {
@@ -511,10 +517,54 @@ footer {
     height: 28px;
     padding: 0 6px;
     border-radius: 999px;
-    background: var(--link-color);
     color: #ffffff;
     font-size: 0.72rem;
     font-weight: 800;
+}
+
+.badge-email .badge-icon {
+    background: #64748b;
+}
+
+.badge-github .badge-icon {
+    background: #24292f;
+}
+
+.badge-linkedin .badge-icon {
+    background: #0a66c2;
+}
+
+.badge-orcid .badge-icon {
+    background: #a6ce39;
+    color: #173600;
+}
+
+.badge-crackmes .badge-icon {
+    background: #d97706;
+}
+
+.profile-badge:hover .badge-icon {
+    filter: brightness(0.92);
+}
+
+.repo-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 8px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: var(--surface-color);
+    color: var(--text-color);
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.repo-button:hover {
+    border-color: var(--link-color);
+    background: var(--accent-soft);
+    color: var(--text-color);
+    text-decoration: none;
 }
 
 .intro-section {
