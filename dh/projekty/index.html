@@ -9,11 +9,11 @@
     <link rel="icon" type="image/svg+xml" href="https://wierzba.wzks.uj.edu.pl/~25_dawid/dh/web/media/UJ_favicon.svg">
     <link rel="stylesheet" href="../web/media/index.css?v=favorite-3">
     <script src="../web/media/index.js" defer></script>
+    <script src="../web/media/effects.js" defer></script>
 </head>
 <body class="dark-theme">
     <nav class="breadcrumbs" aria-label="Nawigacja">
-        <a href="../">../</a>
-        <span aria-current="page">Portfolio</span>
+        <a href="../" aria-label="Strona nadrzędna" title="Strona nadrzędna">←</a>
     </nav>
     <header>
         <div>
@@ -43,7 +43,7 @@
             <input type="search" id="dir-filter" placeholder="Szukaj projektu lub technologii..." autocomplete="off" aria-controls="dir-list">
         </div>
         <ul class="dir-list" id="dir-list">
-            <li class="dir-item parent-entry"><a class="entry-name is-folder" href="../"><strong>../</strong></a></li>
+            <li class="dir-item parent-entry"><a class="entry-name is-folder" href="../" aria-label="Strona nadrzędna"><strong>←</strong></a></li>
             <li class="project-item" data-entry data-keywords="mikromobilnosc dostepnosc ai bariery wozki seniorzy mobile apka miasta optymalizacja tras uczenie maszynowe GIS">
                 <div class="entry-name">
                     <div class="project-heading">
@@ -107,7 +107,8 @@
         <p id="empty-state" class="status-notice" role="status" hidden>(brak pasujących elementów)</p>
     </main>
     <footer>
-        <div>Lokalizacja: ~/public_html/dh/projekty/</div>
+        <div><strong>Franciszek Dawid</strong><br><a href="mailto:franciszek.dawid@student.uj.edu.pl">franciszek.dawid@student.uj.edu.pl</a></div>
+        <nav aria-label="Linki stopki"><a href="https://github.com/sh3kda" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.linkedin.com/in/franciszek-dawid/" target="_blank" rel="noopener noreferrer">LinkedIn</a></nav>
         <div>Ostatnia modyfikacja: <span id="last-modified"></span></div>
     </footer>
 </body>
