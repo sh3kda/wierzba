@@ -4,47 +4,47 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
-    <title>~25_dawid/dh/</title>
+    <title>Franciszek Dawid — materiały i projekty</title>
     <link rel="author" type="text/plain" href="../humans.txt">
     <link rel="icon" type="image/svg+xml" href="https://wierzba.wzks.uj.edu.pl/~25_dawid/dh/web/media/FD.svg">
     <link rel="stylesheet" href="./web/media/index.css">
     <script src="./web/media/index.js" defer></script>
+    <script src="./web/media/effects.js" defer></script>
 </head>
 <body class="dark-theme">
     <nav class="breadcrumbs" aria-label="Nawigacja">
-        <a href="../" aria-label="Katalog nadrzędny">../</a>
-        <span aria-current="page">~25_dawid/dh/</span>
+        <a href="../" aria-label="Strona nadrzędna" title="Strona nadrzędna">←</a>
     </nav>
     <header>
         <div>
             <h1 class="page-title">
                 <img class="title-logo" src="./web/media/FD.svg" alt="Logo FD" width="128" height="128">
-                <span>Cześć!</span>
+                <span>Franciszek Dawid</span>
             </h1>
-            <p class="directory-path">~25_dawid/dh/</p>
-            <p class="profile-name">Franciszek Dawid</p>
-            <p>Student Elektronicznego Przetwarzania Informacji (EPI)</p>
+            <p class="profile-name">Elektroniczne Przetwarzanie Informacji</p>
         </div>
         <button id="theme-toggle" type="button" aria-label="Włącz jasny motyw">
             <span class="theme-mode mode-sun" aria-hidden="true">
-                <svg class="theme-icon" viewBox="0 0 24 24" focusable="false">
-                    <circle cx="12" cy="12" r="5"></circle>
-                    <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
-                </svg>
+                <svg class="theme-icon" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg>
                 <span>dzień</span>
             </span>
             <span class="theme-mode mode-moon" aria-hidden="true">
-                <svg class="theme-icon" viewBox="0 0 24 24" focusable="false">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                </svg>
+                <svg class="theme-icon" viewBox="0 0 24 24" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
                 <span>noc</span>
             </span>
         </button>
     </header>
     <p id="theme-status" class="status-notice" role="status" hidden></p>
     <main>
-        <section>
-            <p>Witaj w mojej studenckiej przestrzeni na serwerze uczelnianym <strong>Wierzba</strong>. Znajdziesz tu projekty laboratoryjne, materiały z zajęć i eksperymenty realizowane podczas studiów.</p>
+        <section class="profile-links" aria-label="Linki zewnętrzne">
+            <a class="profile-badge" href="mailto:franciszek.dawid@student.uj.edu.pl"><span class="badge-icon" aria-hidden="true">@</span><span>E-mail</span></a>
+            <a class="profile-badge" href="https://github.com/sh3kda" target="_blank" rel="noopener noreferrer"><span class="badge-icon" aria-hidden="true">GH</span><span>GitHub</span></a>
+            <a class="profile-badge" href="https://www.linkedin.com/in/franciszek-dawid/" target="_blank" rel="noopener noreferrer"><span class="badge-icon" aria-hidden="true">in</span><span>LinkedIn</span></a>
+            <a class="profile-badge" href="https://orcid.org/0009-0003-3231-1807" target="_blank" rel="noopener noreferrer"><span class="badge-icon" aria-hidden="true">iD</span><span>ORCID</span></a>
+            <a class="profile-badge" href="https://crackmes.one/user/callHestia" target="_blank" rel="noopener noreferrer"><span class="badge-icon" aria-hidden="true">CM</span><span>crackmes.one</span></a>
+        </section>
+        <section class="intro-section">
+            <p>Studencka przestrzeń z projektami laboratoryjnymi, materiałami z zajęć i eksperymentami.</p>
         </section>
         <section>
             <h2>Pliki i katalogi</h2>
@@ -53,7 +53,7 @@
                 <input type="search" id="dir-filter" placeholder="Nazwa pliku lub katalogu..." autocomplete="off" aria-controls="dir-list">
             </div>
             <ul class="dir-list" id="dir-list">
-                <li class="dir-item parent-entry"><a class="entry-name is-folder" href="../"><strong>../</strong></a></li>
+                <li class="dir-item parent-entry"><a class="entry-name is-folder" href="../" aria-label="Strona nadrzędna"><strong>←</strong></a></li>
                 <!-- DYNAMIC_LINKS_START -->
             <li class="dir-item" data-entry><a class="entry-name is-folder" href="./algorytmy/"><strong>algorytmy/</strong></a></li>
             <li class="dir-item" data-entry><a class="entry-name is-folder" href="./bazy-danych/"><strong>bazy-danych/</strong></a></li>
@@ -71,22 +71,10 @@
             <p id="empty-state" class="status-notice" role="status" hidden>(brak pasujących elementów)</p>
             <noscript>Lista jest statyczna. Filtr i zmiana motywu wymagają JavaScript.</noscript>
         </section>
-        <section>
-            <h2>Kontakt</h2>
-            <p>Poczta uczelniana: <a href="mailto:franciszek.dawid@student.uj.edu.pl">franciszek.dawid@student.uj.edu.pl</a></p>
-            <p>LinkedIn: <a href="https://www.linkedin.com/in/franciszek-dawid/" target="_blank" rel="noopener noreferrer">/franciszek-dawid</a></p>
-            <p>GitHub: <a href="https://github.com/sh3kda" target="_blank" rel="noopener noreferrer">/sh3kda</a></p>
-        </section>
-        <section class="terminal-command">
-
-            <h2>Aktualizacja lokalna i zdalna</h2>
-
-            <pre><code>cd /home/user/Desktop/developer/wierzba &amp;&amp;</code></pre>
-            <pre><code>bash scripts/reindex.sh --recursive</code></pre>
-        </section>
     </main>
     <footer>
-        <div>Wierzba WZiKS UJ</div>
+        <div><strong>Franciszek Dawid</strong><br><a href="mailto:franciszek.dawid@student.uj.edu.pl">franciszek.dawid@student.uj.edu.pl</a></div>
+        <nav aria-label="Linki stopki"><a href="https://github.com/sh3kda" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.linkedin.com/in/franciszek-dawid/" target="_blank" rel="noopener noreferrer">LinkedIn</a></nav>
         <div>Ostatnia aktualizacja: <span id="last-modified"></span></div>
     </footer>
 </body>

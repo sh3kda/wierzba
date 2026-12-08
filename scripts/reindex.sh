@@ -285,21 +285,21 @@ $MARKER
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
-    <title>~25_dawid$(html_escape "$location")</title>
+    <title>Franciszek Dawid</title>
     <link rel="author" type="text/plain" href="${assets}humans.txt">
     <link rel="icon" type="image/svg+xml" href="https://wierzba.wzks.uj.edu.pl/~25_dawid/dh/web/media/FD.svg">
     <link rel="stylesheet" href="${assets}dh/web/media/index.css">
     <script src="${assets}dh/web/media/index.js" defer></script>
+    <script src="${assets}dh/web/media/effects.js" defer></script>
 </head>
 <body class="dark-theme">
     <nav class="breadcrumbs" aria-label="Nawigacja">
-        <a href="../" aria-label="Katalog nadrz&#281;dny">../</a>
-        <span aria-current="page">~25_dawid$(html_escape "$location")</span>
+        <a href="../" aria-label="Strona nadrzędna" title="Strona nadrzędna">←</a>
     </nav>
     <header>
         <div>
-            <h1>~25_dawid$(html_escape "$location")</h1>
-            <p>Pliki i katalogi laboratoryjne</p>
+            <h1>Materiały i projekty</h1>
+            <p>Franciszek Dawid · Elektroniczne Przetwarzanie Informacji</p>
         </div>
         <button id="theme-toggle" type="button" aria-label="W&#322;&#261;cz jasny motyw">
             <span class="theme-mode mode-sun" aria-hidden="true">
@@ -337,7 +337,7 @@ HTML
             <input type="search" id="dir-filter" placeholder="Nazwa pliku lub katalogu..." autocomplete="off" aria-controls="dir-list">
         </div>
         <ul class="dir-list" id="dir-list">
-            <li class="dir-item parent-entry"><a class="entry-name is-folder" href="../"><strong>../</strong></a></li>
+            <li class="dir-item parent-entry"><a class="entry-name is-folder" href="../" aria-label="Strona nadrzędna"><strong>←</strong></a></li>
 HTML
     render_entries "$directory" true
     printf '        </ul>\n        <p id="empty-state" class="status-notice" role="status"'
@@ -349,7 +349,8 @@ HTML
         <noscript>Lista jest statyczna. Filtr i zmiana motywu wymagaj&#261; JavaScript.</noscript>
     </main>
     <footer>
-        <div>Lokalizacja: ~/public_html$(html_escape "$location")</div>
+        <div><strong>Franciszek Dawid</strong><br><a href="mailto:franciszek.dawid@student.uj.edu.pl">franciszek.dawid@student.uj.edu.pl</a></div>
+        <nav aria-label="Linki stopki"><a href="https://github.com/sh3kda" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.linkedin.com/in/franciszek-dawid/" target="_blank" rel="noopener noreferrer">LinkedIn</a></nav>
         <div>Ostatnia modyfikacja: <span id="last-modified"></span></div>
     </footer>
 </body>
