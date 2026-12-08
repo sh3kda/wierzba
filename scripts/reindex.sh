@@ -324,8 +324,8 @@ HTML
           _                _            : Katedra Lingwistyki Komputerowej
   _    _ (_) ___ _ __ ____| |__   __ _  : Uniwersytetu Jagiellonskiego
  | |  | || |/ _ \ '__|_  /| '_ \ / _` | :
- |  /\  || |  __/ |   / / | |_) | (_| | :Franciszek Dawid, Elektroniczny Przetwarzanie Informacji, :student:
-  \_/\_/ |_|\___|_|  /___||_.__/ \__,_| :kontakt: franciszek.dawid@student.uj.edu.pl
+ |  /\  || |  __/ |   / / | |_) | (_| | : Franciszek Dawid, Elektroniczne Przetwarzanie Informacji, :student:
+  \_/\_/ |_|\___|_|  /___||_.__/ \__,_| : kontakt: franciszek.dawid@student.uj.edu.pl
                                         :</pre>
 HTML
     fi
