@@ -1,0 +1,21 @@
+ZADANIE 3 - PYTANIA KONTROLNE
+
+
+
+1. Ile razy mniej porównań wykonuje kopcowanie niż wstawianie dla 10 000 losowych liczb? Skąd ta różnica?
+
+
+
+Dla n = 10 000 losowych liczb sortowanie przez kopcowanie wykonuje około 235 000 porównań, natomiast sortowanie przez wstawianie około 25 000 000 porównań. Kopcowanie wykonuje więc ponad 100 razy mniej porównań (około 106 razy mniej).
+
+Różnica wynika ze złożoności obliczeniowej obu algorytmów: sortowanie przez kopcowanie ma złożoność $O(n \log n)$, natomiast sortowanie przez wstawianie ma średnią złożoność kwadratową $O(n^2)$ (dla danych losowych około $n^2 / 4$ porównań).
+
+
+
+2. Dlaczego dla danych rosnących wstawianie wykonuje mniej porównań niż kopcowanie?
+
+
+
+Dla tablicy już posortowanej rosnąco sortowanie przez wstawianie działa w swoim przypadku optymistycznym: dla każdego kolejnego elementu wykonuje tylko jedno porównanie z jego poprzednikiem, po czym natychmiast przerywa pętlę while bez przestawiania elementów. Daje to złożoność liniową $O(n)$ (dokładnie $n - 1$ porównań).
+
+Sortowanie przez kopcowanie nie potrafi wykorzystać faktu, że tablica jest już posortowana – zawsze musi najpierw zbudować kopiec (przesuwając największe elementy na początek), a następnie $n - 1$ razy zdejmować maksimum i naprawiać kopiec, co zawsze daje złożoność $O(n \log n)$.

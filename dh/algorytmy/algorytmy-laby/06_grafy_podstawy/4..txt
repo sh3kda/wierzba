@@ -1,0 +1,71 @@
+1. Graf H i lista sąsiadów (rosnąco)
+
+        v4 ---- v2
+      /    \      \
+    v1      v7     v5
+      \    /      /
+        v6 ---- v3
+
+v1: v4, v6
+v2: v4, v5
+v3: v5, v6
+v4: v1, v2, v7
+v5: v2, v3
+v6: v1, v3, v7
+v7: v4, v6
+
+
+2. DFS od v1 (rekurencyjnie)
+
+krok | wchodzimy do | stos wywołań (dno -> wierzch)
+---------------------------------------------------
+1    | v1           | v1
+2    | v4           | v1, v4
+3    | v2           | v1, v4, v2
+4    | v5           | v1, v4, v2, v5
+5    | v3           | v1, v4, v2, v5, v3
+6    | v6           | v1, v4, v2, v5, v3, v6
+7    | v7           | v1, v4, v2, v5, v3, v6, v7
+8    | -            | pusty (koniec)
+
+Kolejność DFS: v1, v4, v2, v5, v3, v6, v7
+
+
+3. BFS od v1
+
+krok  | zdejmujemy | wstawiamy | kolejka (początek -> koniec)
+-------------------------------------------------------------
+start | -          | v1        | [v1]
+1     | v1         | v4, v6    | [v4, v6]
+2     | v4         | v2, v7    | [v6, v2, v7]
+3     | v6         | v3        | [v2, v7, v3]
+4     | v2         | v5        | [v7, v3, v5]
+5     | v7         | -         | [v3, v5]
+6     | v3         | -         | [v5]
+7     | v5         | -         | []
+
+Kolejność BFS: v1, v4, v6, v2, v7, v3, v5
+
+
+4. Drzewo DFS, drzewo BFS i odległości od v1
+
+Drzewo DFS (6 krawędzi):
+v1 -- v4 -- v2 -- v5 -- v3 -- v6 -- v7
+(Krawędzie nieużyte: v1-v6, v4-v7)
+
+Drzewo BFS (6 krawędzi):
+      +-- v2 -- v5
+  +-- v4
+  |   +-- v7
+v1
+  +-- v6 -- v3
+(Krawędzie nieużyte: v6-v7, v3-v5)
+
+Odległości wierzchołków od v1 (z drzewa BFS):
+v1: 0
+v4: 1
+v6: 1
+v2: 2
+v7: 2
+v3: 2
+v5: 3
