@@ -1,4 +1,8 @@
-# Shared host: these rules must be merged into the hostname's /robots.txt.
-# A robots.txt inside /~25_dawid/ is not authoritative.
+# robots.txt for the Wierzba shared-host landing page
+# The index pages set noindex, nofollow and noarchive in HTML.
+
 User-agent: *
 Disallow: /~25_dawid/
+
+# This file documents a scoped user-directory policy for shared-host crawlers.
+# It is not a filesystem or access-control mechanism.

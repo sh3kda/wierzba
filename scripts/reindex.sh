@@ -223,6 +223,11 @@ render_entries() {
         [[ -d "$entry" && ! -L "$entry" ]] || continue
         is_public_directory "$entry" || continue
         name="${entry##*/}"
+        if [[ "$directory" == "$PERSONAL_ROOT" && "$name" == "semantyka" ]]; then
+            printf '            <li class="dir-item" data-entry><a class="entry-name is-folder" href="https://buk.wzks.uj.edu.pl/ssjp2" target="_blank" rel="noopener noreferrer"><strong>semantyka/</strong></a></li>\n'
+            ENTRY_COUNT=$((ENTRY_COUNT + 1))
+            continue
+        fi
         printf '            <li class="dir-item" data-entry><a class="entry-name is-folder" href="./%s/"><strong>%s/</strong></a></li>\n' \
             "$(url_encode "$name")" "$(html_escape "$name")"
         ENTRY_COUNT=$((ENTRY_COUNT + 1))
@@ -294,8 +299,13 @@ $MARKER
 </head>
 <body class="dark-theme">
     <header>
-        <div>
-            <h1>Wierzba</h1>
+        <div class="site-brand">
+            <img class="brand-logo" src="${assets}dh/web/media/FD.svg" alt="Logo Franciszka Dawida" width="64" height="64">
+            <div>
+                <h1>Wierzba</h1>
+                <p>Katedra Lingwistyki Komputerowej · Uniwersytet Jagielloński</p>
+                <p><a href="mailto:admn@wierzba.wzks.uj.edu.pl">admn@wierzba.wzks.uj.edu.pl</a></p>
+            </div>
         </div>
         <button id="theme-toggle" type="button" aria-label="W&#322;&#261;cz jasny motyw">
             <span class="theme-mode mode-sun" aria-hidden="true">
@@ -314,17 +324,6 @@ $MARKER
         </button>
     </header>
 HTML
-    if [[ "$directory" == "$PROJECT_ROOT" ]]; then
-        cat <<'HTML'
-    <pre class="wierzba-logo" tabindex="0" role="img" aria-label="Wierzba - Katedra Lingwistyki Komputerowej Uniwersytetu Jagiellonskiego; Franciszek Dawid; kontakt: admn@wierzba.wzks.uj.edu.pl">                                        :
-          _                _            : Katedra Lingwistyki Komputerowej
-  _    _ (_) ___ _ __ ____| |__   __ _  : Uniwersytetu Jagiellonskiego
- | |  | || |/ _ \ '__|_  /| '_ \ / _` | :
- |  /\  || |  __/ |   / / | |_) | (_| | : Franciszek Dawid, Elektroniczne Przetwarzanie Informacji, :student:
-  \_/\_/ |_|\___|_|  /___||_.__/ \__,_| : kontakt: admn@wierzba.wzks.uj.edu.pl
-                                        :</pre>
-HTML
-    fi
     cat <<HTML
     <p id="theme-status" class="status-notice" role="status" hidden></p>
     <main>

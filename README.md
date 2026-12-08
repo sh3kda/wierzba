@@ -1,36 +1,60 @@
 # Wierzba
 
-Strony i własny kod: Franciszek 'sh3kda' Dawid. [Autorstwo](humans.txt).
-Katalog projektu odpowiada `~/public_html/`.
+Studencka przestrzeń internetowa na serwerze WZiKS UJ. Repozytorium zawiera stronę Franciszka Dawida, materiały laboratoryjne, projekty oraz skrypty generujące i publikujące indeksy katalogów. Repozytorium zawiera własny kod strony i skrypty do odświeżania indeksów.
+
+## Autor
+
+**Franciszek „sh3kda” Dawid**  
+Elektroniczne Przetwarzanie Informacji  
+GitHub: https://github.com/sh3kda  
+ORCID: https://orcid.org/0009-0003-3231-1807
+
+Szczegóły autorskie i prawa są opisane w [`humans.txt`](humans.txt).
+
+## Struktura
+
+- `dh/` — główny, publiczny obszar strony;
+- `dh/web/media/` — wspólny CSS, JavaScript i grafiki;
+- `dh/projekty/` — chroniona strona portfolio;
+- `scripts/reindex.sh` — generowanie indeksów i przeglądania katalogów;
+- `scripts/deploy.sh` — synchronizacja ze serwerem;
+- `scripts/publish.sh` — ponowne indeksowanie i publikacja zmian.
+
+## Najczęstsze polecenia
 
 ```bash
 bash scripts/reindex.sh --recursive          # odśwież indeksy
-bash scripts/reindex.sh --new -- dh/web/nowy # dodaj katalog
-bash scripts/deploy.sh --dry-run             # sprawdź zmiany
-bash scripts/deploy.sh --apply               # wyślij na serwer
+bash scripts/reindex.sh --new -- dh/web/nowy-katalog
+bash scripts/deploy.sh --dry-run
+bash scripts/deploy.sh --apply
 ```
 
-`deploy.sh --apply` wysyła pliki, odświeża indeksy i publikuje zmiany na GitHub `main`.
-Tylko serwer tworzy automatyczne commity; brak zmian oznacza brak nowego commitu.
-Logo strony głównej edytuj w `scripts/reindex.sh`.
-Opisy portfolio edytuj w `dh/projekty/index.html` — nowe katalogi nie dodają kart automatycznie.
-`.noindex` blokuje generowanie indeksu, nie wysyłanie strony z laptopa.
-Nie usuwaj znaczników `DYNAMIC_LINKS` w `dh/index.html`.
-Synchronizacja usuwa tylko pliki wskazane w `scripts/deploy.filters`.
+`reindex.sh --recursive` odświeża wszystkie publiczne indeksy. Chronione strony, które mają znacznik `DYNAMIC_LINKS_START`, zachowują własną treść i dostają tylko wygenerowaną listę katalogów.
 
-Cron o 00:00 czasu serwera; sprawdzenie: `crontab -l`.
+## Publikacja
+
+`deploy.sh --apply` synchronizuje pliki ze serwerem i publikuje zmiany do gałęzi `main` repozytorium GitHub. Automatyczne ustawienia serwera pracują cyklicznie:
 
 ```cron
 0 0 * * * /bin/bash "$HOME/public_html/scripts/publish.sh" >> "$HOME/wierzba-reindex.log" 2>&1
 ```
 
-Testy: `node --test scripts/test-indexing.test.cjs`.
-Testy publikacji (Linux): `node --test scripts/test-publishing.test.cjs`.
+Obecny harmonogram można sprawdzić przez `crontab -l`.
 
-Repozytorium i klucz wdrożeniowy serwera są poza stroną, w `~/.local/state/wierzba/`.
-`.env`, ustawienia IDE i pliki połączeń bazodanowych nie trafiają do publicznego repozytorium.
-Podejrzane klucze/tokeny i pliki ≥ 100 MiB zatrzymują publikację. Kontrola nie zastępuje przeglądu zmian.
-Obce zmiany na GitHub zatrzymują automat zamiast nadpisywać historię.
-Ręczna publikacja na serwerze: `bash ~/public_html/scripts/publish.sh`.
+## Ochrona i bezpieczeństwo
 
-`noindex` prosi o nieindeksowanie; nie blokuje kopiowania publicznej treści.
+- `.noindex` blokuje generowanie indeksu dla katalogu i jego poddrzewa.
+- Pliki techniczne, ukryte katalogi i dowiązania symboliczne nie są publikowane.
+- `.env`, ustawienia IDE i poświadczenia nie trafiają do publicznego repozytorium.
+- Podejrzane tokeny i duże pliki zatrzymują publikację.
+- Zmiany pojawiające się wcześniej na GitHub zatrzymują automatyczne nadpisanie historii.
+- Synchronizacja stosuje reguły z `scripts/deploy.filters`.
+
+## Testy
+
+```bash
+node --test scripts/test-indexing.test.cjs
+node --test scripts/test-publishing.test.cjs
+```
+
+`robots.txt` dotyczy sposobu indeksowania serwisu i nie zabezpiecza publicznych plików przed kopiowaniem. Każdy publiczny katalog powinien być traktowany jako dostępny dla odwiedzających.

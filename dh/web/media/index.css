@@ -92,6 +92,26 @@ header > div {
     z-index: 1;
 }
 
+.site-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.brand-logo {
+    flex: 0 0 64px;
+    width: 64px;
+    height: 64px;
+}
+
+.site-brand h1 {
+    margin-bottom: 2px;
+}
+
+.site-brand p {
+    font-size: 0.78rem;
+}
+
 h1 {
     font-size: 1.4rem;
     letter-spacing: -0.02em;
