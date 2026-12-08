@@ -1,21 +1,30 @@
 :root {
     color-scheme: light;
-    --bg-color: #ffffff;
-    --text-color: #1a1a1a;
-    --muted-color: #666666;
-    --border-color: #cccccc;
+    --bg-color: #fafafa;
+    --surface-color: #ffffff;
+    --hover-bg: #f1f5f9;
+    --text-color: #18181b;
+    --muted-color: #64748b;
+    --border-color: #e2e8f0;
     --link-color: #0044cc;
     --link-hover: #002266;
+    --radius: 8px;
 }
 
 body.dark-theme {
     color-scheme: dark;
-    --bg-color: #121212;
-    --text-color: #dcdcdc;
-    --muted-color: #999999;
-    --border-color: #444444;
+    --bg-color: #0e1012;
+    --surface-color: #16191d;
+    --hover-bg: #1e2329;
+    --text-color: #e4e4e7;
+    --muted-color: #8b949e;
+    --border-color: #2a2f36;
     --link-color: #34d399;
     --link-hover: #6ee7b7;
+}
+
+* {
+    box-sizing: border-box;
 }
 
 body {
@@ -23,9 +32,9 @@ body {
     line-height: 1.6;
     background-color: var(--bg-color);
     color: var(--text-color);
-    max-width: 840px;
-    margin: 40px auto;
-    padding: 0 20px;
+    max-width: 880px;
+    margin: 36px auto;
+    padding: 0 24px;
 }
 
 [hidden] {
@@ -33,11 +42,16 @@ body {
 }
 
 .breadcrumbs {
-    display: flex;
+    display: inline-flex;
     flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 20px;
-    font-size: 0.9rem;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 4px 10px;
+    background-color: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 0.85rem;
     color: var(--muted-color);
     overflow-wrap: anywhere;
 }
@@ -45,10 +59,10 @@ body {
 header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
     gap: 20px;
     padding-bottom: 20px;
-    margin-bottom: 25px;
+    margin-bottom: 24px;
     border-bottom: 1px solid var(--border-color);
 }
 
@@ -57,15 +71,16 @@ header > div {
 }
 
 h1 {
-    font-size: 1.45rem;
-    margin: 0 0 6px;
+    font-size: 1.4rem;
+    letter-spacing: -0.02em;
+    margin: 0 0 4px;
     overflow-wrap: anywhere;
 }
 
 header p {
     margin: 0;
     color: var(--muted-color);
-    font-size: 0.92rem;
+    font-size: 0.88rem;
 }
 
 .profile-name {
@@ -75,30 +90,36 @@ header p {
 
 .wierzba-logo {
     color: var(--link-color);
+    background-color: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 16px 20px;
     font: inherit;
-    line-height: 1.2;
+    font-size: 0.84rem;
+    line-height: 1.25;
     white-space: pre;
     max-width: 100%;
     overflow-x: auto;
-    margin: 0 0 25px;
+    margin: 0 0 24px;
 }
 
 #theme-toggle {
     display: inline-grid;
     flex-shrink: 0;
-    min-width: 105px;
+    min-width: 104px;
     min-height: 36px;
-    padding: 5px 12px;
+    padding: 6px 14px;
     border: 1px solid var(--border-color);
-    background-color: transparent;
+    border-radius: var(--radius);
+    background-color: var(--surface-color);
     color: var(--text-color);
     font: inherit;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     cursor: pointer;
     user-select: none;
-    transition: background-color 0.28s ease 0.1s,
-                color 0.28s ease 0.1s,
-                border-color 0.28s ease 0.1s;
+    transition: background-color 0.2s ease,
+                color 0.2s ease,
+                border-color 0.2s ease;
 }
 
 #theme-toggle:hover,
@@ -114,7 +135,7 @@ header p {
     align-items: center;
     justify-content: center;
     gap: 6px;
-    transition: opacity 0.22s ease-in-out 0.12s;
+    transition: opacity 0.2s ease-in-out;
 }
 
 .page-title {
@@ -162,8 +183,8 @@ body.dark-theme #theme-toggle:focus-visible .mode-sun {
 }
 
 .theme-icon {
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
     stroke: currentColor;
     fill: none;
     stroke-width: 2;
@@ -172,24 +193,31 @@ body.dark-theme #theme-toggle:focus-visible .mode-sun {
 }
 
 .filter-container {
-    margin-bottom: 24px;
+    margin-bottom: 18px;
 }
 
 .filter-container label {
     display: block;
     margin-bottom: 6px;
-    font-size: 0.9rem;
+    font-size: 0.84rem;
+    color: var(--muted-color);
 }
 
 .filter-container input {
     width: 100%;
-    box-sizing: border-box;
-    padding: 8px 12px;
+    padding: 10px 14px;
     border: 1px solid var(--border-color);
-    background: transparent;
+    border-radius: var(--radius);
+    background-color: var(--surface-color);
     color: var(--text-color);
     font: inherit;
     font-size: 0.9rem;
+    transition: border-color 0.2s ease;
+}
+
+.filter-container input:focus {
+    border-color: var(--link-color);
+    outline: none;
 }
 
 a:focus-visible,
@@ -197,27 +225,41 @@ button:focus-visible,
 input:focus-visible,
 .wierzba-logo:focus-visible {
     outline: 2px solid var(--link-color);
-    outline-offset: 3px;
+    outline-offset: 2px;
 }
 
 .dir-list {
     list-style: none;
-    padding: 0;
+    padding: 4px;
     margin: 0;
+    background-color: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
 }
 
 .dir-item {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
     gap: 8px 20px;
-    padding: 10px 0;
-    border-bottom: 1px dashed var(--border-color);
+    padding: 10px 14px;
+    border-radius: 6px;
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color 0.15s ease;
+}
+
+.dir-item:last-child {
+    border-bottom: none;
+}
+
+.dir-item:hover {
+    background-color: var(--hover-bg);
 }
 
 .entry-name {
     min-width: 0;
     overflow-wrap: anywhere;
+    text-decoration: none;
 }
 
 .dir-item .entry-name {
@@ -228,17 +270,27 @@ input:focus-visible,
     font-weight: 700;
 }
 
+.is-folder::before {
+    content: "▸ ";
+    color: var(--muted-color);
+    font-weight: 400;
+}
+
+.parent-entry .is-folder::before {
+    content: "↩ ";
+}
+
 .file-size {
     flex-shrink: 0;
     color: var(--muted-color);
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     white-space: nowrap;
 }
 
 .status-notice,
 .project-tags {
     color: var(--muted-color);
-    font-size: 0.9rem;
+    font-size: 0.88rem;
 }
 
 a {
@@ -250,6 +302,7 @@ a {
 
 a:hover {
     color: var(--link-hover);
+    text-decoration: underline;
     text-decoration-thickness: 2px;
 }
 
@@ -262,22 +315,27 @@ section {
 }
 
 .terminal-command pre {
-    padding: 14px;
+    padding: 14px 16px;
+    background-color: var(--surface-color);
     border: 1px solid var(--border-color);
+    border-radius: var(--radius);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
 
 h2 {
-    font-size: 1.15rem;
-    margin: 0 0 10px;
-    padding-bottom: 4px;
-    border-bottom: 1px dashed var(--border-color);
+    font-size: 1.1rem;
+    margin: 0 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border-color);
 }
 
 .project-item {
-    padding: 16px 0;
-    border-bottom: 1px dashed var(--border-color);
+    padding: 16px;
+    margin-bottom: 12px;
+    background-color: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
 }
 
 .project-heading {
@@ -290,8 +348,8 @@ h2 {
 
 .project-favorite {
     display: block;
-    width: 28px;
-    height: 28px;
+    width: 24px;
+    height: 24px;
     color: var(--link-color);
     fill: currentColor;
     fill-opacity: 1;
@@ -301,7 +359,7 @@ h2 {
 }
 
 .project-title {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     font-weight: 700;
 }
 
@@ -309,37 +367,49 @@ h2 {
     display: flex;
     flex-wrap: wrap;
     gap: 8px 14px;
-    font-size: 0.88rem;
+    margin-top: 6px;
+    font-size: 0.86rem;
 }
 
 footer {
-    margin-top: 40px;
-    padding-top: 15px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin-top: 36px;
+    padding-top: 16px;
     border-top: 1px solid var(--border-color);
     color: var(--muted-color);
     font-size: 0.8rem;
     overflow-wrap: anywhere;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 540px) {
     body {
-        margin: 24px auto;
-        padding: 0 16px;
+        margin: 20px auto;
+        padding: 0 14px;
     }
 
     header {
         flex-wrap: wrap;
+        align-items: flex-start;
     }
 
     .title-logo {
         width: 88px;
         height: 88px;
     }
+
+    .dir-item {
+        padding: 10px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
     #theme-toggle,
-    .theme-mode {
+    .theme-mode,
+    .dir-item,
+    .filter-container input {
         transition: none;
     }
 }
