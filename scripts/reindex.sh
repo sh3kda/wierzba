@@ -293,13 +293,9 @@ $MARKER
     <script src="${assets}dh/web/media/effects.js" defer></script>
 </head>
 <body class="dark-theme">
-    <nav class="breadcrumbs" aria-label="Nawigacja">
-        <a href="../" aria-label="Strona nadrzędna" title="Strona nadrzędna">←</a>
-    </nav>
     <header>
         <div>
-            <h1>Materiały i projekty</h1>
-            <p>Franciszek Dawid · Elektroniczne Przetwarzanie Informacji</p>
+            <h1>Wierzba</h1>
         </div>
         <button id="theme-toggle" type="button" aria-label="W&#322;&#261;cz jasny motyw">
             <span class="theme-mode mode-sun" aria-hidden="true">
@@ -320,12 +316,12 @@ $MARKER
 HTML
     if [[ "$directory" == "$PROJECT_ROOT" ]]; then
         cat <<'HTML'
-    <pre class="wierzba-logo" tabindex="0" role="img" aria-label="Wierzba - Katedra Lingwistyki Komputerowej Uniwersytetu Jagiellonskiego; Franciszek Dawid; kontakt: franciszek.dawid@student.uj.edu.pl">                                        :
+    <pre class="wierzba-logo" tabindex="0" role="img" aria-label="Wierzba - Katedra Lingwistyki Komputerowej Uniwersytetu Jagiellonskiego; Franciszek Dawid; kontakt: admn@wierzba.wzks.uj.edu.pl">                                        :
           _                _            : Katedra Lingwistyki Komputerowej
   _    _ (_) ___ _ __ ____| |__   __ _  : Uniwersytetu Jagiellonskiego
- | |  | || |/ _ \ '__|_  /| '_ \ / _` | :
+ | |  | || |/ _ \\ '__|_  /| '_ \\ / _` | :
  |  /\  || |  __/ |   / / | |_) | (_| | : Franciszek Dawid, Elektroniczne Przetwarzanie Informacji, :student:
-  \_/\_/ |_|\___|_|  /___||_.__/ \__,_| : kontakt: franciszek.dawid@student.uj.edu.pl
+  \_/\_/ |_|\___|_|  /___||_.__/ \\__,_| : kontakt: admn@wierzba.wzks.uj.edu.pl
                                         :</pre>
 HTML
     fi
@@ -337,8 +333,12 @@ HTML
             <input type="search" id="dir-filter" placeholder="Nazwa pliku lub katalogu..." autocomplete="off" aria-controls="dir-list">
         </div>
         <ul class="dir-list" id="dir-list">
+HTML
+    if [[ "$directory" != "$PROJECT_ROOT" ]]; then
+        cat <<'HTML'
             <li class="dir-item parent-entry"><a class="entry-name is-folder" href="../" aria-label="Strona nadrzędna"><strong>←</strong></a></li>
 HTML
+    fi
     render_entries "$directory" true
     printf '        </ul>\n        <p id="empty-state" class="status-notice" role="status"'
     if ((ENTRY_COUNT > 0)); then
@@ -350,7 +350,7 @@ HTML
     </main>
     <footer>
         <div><strong>Franciszek Dawid</strong><br><a href="mailto:franciszek.dawid@student.uj.edu.pl">franciszek.dawid@student.uj.edu.pl</a></div>
-        <nav aria-label="Linki stopki"><a href="https://github.com/sh3kda" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.linkedin.com/in/franciszek-dawid/" target="_blank" rel="noopener noreferrer">LinkedIn</a></nav>
+        <nav class="footer-links" aria-label="Repozytorium"><a class="repo-button" href="https://github.com/sh3kda/wierzba" target="_blank" rel="noopener noreferrer">Repozytorium GitHub</a></nav>
         <div>Ostatnia modyfikacja: <span id="last-modified"></span></div>
     </footer>
 </body>
@@ -434,7 +434,7 @@ fi
 for directory in "${DIRECTORIES[@]}"; do
     validate_output "$directory"
 done
-for asset in index.css index.js FD.svg; do
+for asset in index.css index.js effects.js FD.svg; do
     [[ -f "$PROJECT_ROOT/dh/web/media/$asset" ]] || die "Brak zasobu: dh/web/media/$asset"
 done
 if stat -c '%s' "$SCRIPT_DIR/reindex.sh" >/dev/null 2>&1; then

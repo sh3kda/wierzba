@@ -12,7 +12,7 @@ const generatedFavicon = '<link rel="icon" type="image/svg+xml" href="https://wi
 function fixture(t) {
     const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'wierzba-index-test-')));
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-    for (const file of ['index.html', 'dh/index.html', 'scripts/reindex.sh', 'dh/web/media/index.css', 'dh/web/media/index.js', 'dh/web/media/FD.svg']) {
+    for (const file of ['index.html', 'dh/index.html', 'scripts/reindex.sh', 'dh/web/media/index.css', 'dh/web/media/index.js', 'dh/web/media/effects.js', 'dh/web/media/FD.svg']) {
         fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
         fs.copyFileSync(path.join(sourceRoot, file), path.join(root, file));
     }
