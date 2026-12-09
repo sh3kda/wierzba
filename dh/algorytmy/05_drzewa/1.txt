@@ -1,0 +1,51 @@
+ZADANIE 1 - ZADANIE KONTROLNE
+
+
+
+Polecenie:
+
+Zbuduj ręcznie kopiec od dołu z tablicy 4 10 3 5 1. Podaj tablicę po każdym wywołaniu heapify.
+
+
+
+Rozwiązanie:
+
+Tablica początkowa: T[1..5] = [4, 10, 3, 5, 1], rozmiar n = 5.
+
+Ostatni węzeł posiadający synów (ostatni ojciec) ma indeks n/2 = 2.
+
+Pętla budujkopiec wywołuje heapify kolejno dla i = 2 oraz i = 1.
+
+
+
+1. Wywołanie heapify(T, 2, 5):
+
+   - Rozważamy węzeł T[2] = 10.
+
+   - Synowie: lewy T[4] = 5, prawy T[5] = 1.
+
+   - Starszy syn to 5 (T[4]).
+
+   - Ponieważ 10 >= 5, warunek kopca jest spełniony – brak zamiany.
+
+   - Tablica po wywołaniu: 4 10 3 5 1
+
+
+
+2. Wywołanie heapify(T, 1, 5):
+
+   - Rozważamy węzeł T[1] = 4.
+
+   - Synowie: lewy T[2] = 10, prawy T[3] = 3.
+
+   - Starszy syn to 10 (T[2]). Ponieważ 10 > 4, zamieniamy T[1] z T[2] -> [10, 4, 3, 5, 1] i przechodzimy do i = 2.
+
+   - Teraz rozważamy węzeł T[2] = 4.
+
+   - Synowie: lewy T[4] = 5, prawy T[5] = 1.
+
+   - Starszy syn to 5 (T[4]). Ponieważ 5 > 4, zamieniamy T[2] z T[4] -> [10, 5, 3, 4, 1] i przechodzimy do i = 4.
+
+   - Węzeł T[4] = 4 nie ma synów (2 * 4 = 8 > 5) – koniec.
+
+   - Tablica po wywołaniu: 10 5 3 4 1

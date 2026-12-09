@@ -328,7 +328,11 @@ input:focus-visible,
     padding: 10px 14px;
     border-radius: 6px;
     border-bottom: 1px solid var(--border-color);
-    transition: background-color 0.15s ease;
+    transition:
+        background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
     min-height: 64px;
     padding: 14px 16px;
     border: 1px solid transparent;
@@ -344,7 +348,8 @@ input:focus-visible,
 .dir-item:hover {
     border-color: var(--border-color);
     background: var(--hover-bg);
-    transform: translateY(-1px);
+    box-shadow: 0 8px 18px rgba(20, 32, 25, 0.07);
+    transform: translateY(-2px);
 }
 
 .dir-item.parent-entry {
@@ -625,7 +630,7 @@ footer {
 }
 
 .entry-animated {
-    animation: entry-in 260ms ease both;
+    animation: entry-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
     animation-delay: var(--entry-delay, 0ms);
 }
 
@@ -764,4 +769,17 @@ footer {
     .repo-button {
         transition: none;
     }
+}
+
+.brand-logo-link,
+.title-logo-link {
+    display: inline-flex;
+    flex-shrink: 0;
+    border-radius: 12px;
+    text-decoration: none;
+}
+
+.brand-logo-link:hover,
+.title-logo-link:hover {
+    text-decoration: none;
 }
