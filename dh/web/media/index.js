@@ -80,7 +80,7 @@
 
     function animateEntries() {
         entries.forEach((entry, index) => {
-            entry.style.setProperty('--entry-delay', `${Math.min(index * 35, 350)}ms`);
+            entry.style.setProperty('--entry-delay', `${Math.min(index * 55, 550)}ms`);
             entry.classList.add('entry-animated');
         });
     }
