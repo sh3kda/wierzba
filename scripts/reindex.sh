@@ -303,7 +303,7 @@ HTML
     if [[ "$directory" == "$PROJECT_ROOT" ]]; then
         cat <<'HTML'
         <div class="site-brand">
-            <img class="brand-logo" src="./dh/web/media/FD.svg" alt="Logo Franciszka Dawida" width="64" height="64">
+            <a class="brand-logo-link" href="./dh/index.html" aria-label="Strona główna"><img class="brand-logo" src="./dh/web/media/FD.svg" alt="Logo Franciszka Dawida" width="64" height="64"></a>
             <div>
                 <h1>Wierzba</h1>
                 <p>Katedra Lingwistyki Komputerowej · Uniwersytet Jagielloński</p>
@@ -315,7 +315,7 @@ HTML
         folder_name="${directory##*/}"
         cat <<HTML
         <div class="site-brand folder-brand">
-            <img class="brand-logo" src="${assets}dh/web/media/FD.svg" alt="Logo Franciszka Dawida" width="96" height="96">
+            <a class="brand-logo-link" href="${assets}dh/index.html" aria-label="Strona główna"><img class="brand-logo" src="${assets}dh/web/media/FD.svg" alt="Logo Franciszka Dawida" width="96" height="96"></a>
             <h1>$(html_escape "$folder_name")</h1>
         </div>
 HTML
