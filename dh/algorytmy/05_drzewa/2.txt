@@ -1,0 +1,21 @@
+ZADANIE 2 - PYTANIA KONTROLNE
+
+
+
+1. Co jest w T[k..n] po każdym obrocie pętli? Dlaczego pętla kończy się na k = 2?
+
+
+
+Po każdym obrocie pętli w przedziale T[k..n] znajdują się największe elementy tablicy, ułożone już w kolejności rosnącej na swoich ostatecznych miejscach.
+
+Pętla kończy się na k = 2, ponieważ po ostatniej zamianie T[1] z T[2] w przedziale T[2..n] znajduje się n - 1 największych elementów. W komórce T[1] automatycznie zostaje więc najmniejszy element całej tablicy – jest on już na swoim miejscu i nie ma potrzeby zamieniać go z samym sobą ani wywoływać dla niego heapify.
+
+
+
+2. Co trzeba zmienić w programie, żeby tablica była posortowana malejąco?
+
+
+
+Należy zamienić kopiec typu max na kopiec typu min. W funkcji heapify trzeba odwrócić oba porównania elementów z ">" na "<" (szukamy mniejszego syna i zamieniamy go z ojcem, gdy syn jest mniejszy od ojca). Wtedy w korzeniu T[1] zawsze będzie element najmniejszy, który w fazie 2 będzie trafiał na koniec tablicy, co da ciąg posortowany malejąco.
+
+(Aby funkcja testująca posortowana() również potwierdzała poprawność, należy odwrócić w niej warunek z T[k - 1] > T[k] na T[k - 1] < T[k]).
