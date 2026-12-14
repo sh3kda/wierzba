@@ -1,8 +1,5 @@
 DirectoryIndex dh/index.html
 
-<IfModule mod_rewrite.c>
-    RewriteEngine On
-    RewriteRule ^/?$ /~25_dawid/dh/ [R=301,L]
-    RewriteRule ^/?wierzba/?$ /~25_dawid/dh/ [R=301,L]
-    RewriteRule ^/?wierzba/(.*)$ /~25_dawid/dh/$1 [R=301,L]
+<IfModule mod_alias.c>
+    RedirectMatch 301 ^/~25_dawid/dh/?$ /~25_dawid/dh/index.html
 </IfModule>

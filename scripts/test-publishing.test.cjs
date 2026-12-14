@@ -108,7 +108,7 @@ test('database exercises stay on the website but are not published to GitHub', t
 
     const tracked = project.git(`--git-dir=${project.remote}`, 'ls-tree', '-r', '--name-only', 'main');
     assert.ok(!tracked.split('\n').some(file => file.startsWith('dh/studia/bazy-danych/')));
-    assert.match(project.git(`--git-dir=${project.remote}`, 'show', 'main:dh/index.html'), /href="\.\/studia\/bazy-danych\//);
+    assert.match(project.git(`--git-dir=${project.remote}`, 'show', 'main:dh/studia/index.html'), /href="\.\/bazy-danych\//);
     assert.equal(fs.readFileSync(path.join(project.root, 'dh/studia/bazy-danych/nowe.html'), 'utf8'), 'local-only exercise');
 });
 

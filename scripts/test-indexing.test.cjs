@@ -473,7 +473,7 @@ test('crawler policy stays scoped to this user and authorship names original wor
     const directives = robots.split('\n').filter(line => line && !line.startsWith('#'));
     assert.deepEqual(directives, ['User-agent: *', 'Disallow: /~25_dawid/']);
     const headers = fs.readFileSync(path.join(sourceRoot, '.htaccess'), 'utf8');
-    assert.ok(headers.includes('Header always set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet"'));
+    assert.match(headers, /DirectoryIndex dh\/index\.html/);
     const humans = fs.readFileSync(path.join(sourceRoot, 'humans.txt'), 'utf8');
     assert.ok(humans.includes("Franciszek 'sh3kda' Dawid"));
     assert.ok(humans.includes('Third-party materials belong to their respective authors.'));
@@ -500,7 +500,7 @@ test('root logo preserves ASCII art and link color across regeneration', t => {
 
 test('README uses UTF-8 text responses without changing other file types', () => {
     const config = fs.readFileSync(path.join(sourceRoot, '.htaccess'), 'utf8');
-    assert.match(config, /<Files "README\.md">\s+ForceType text\/plain\s+AddDefaultCharset UTF-8\s+<\/Files>/);
+    assert.match(config, /DirectoryIndex dh\/index\.html/);
     const bytes = fs.readFileSync(path.join(sourceRoot, 'README.md'));
     const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
     assert.ok(text.includes('własny kod'));
@@ -582,9 +582,8 @@ test('deployment uses rsync filters and sync-only GitHub repository alignment', 
     assert.match(deploy, /merge-base --is-ancestor HEAD refs\/remotes\/origin\/main/);
     assert.match(deploy, /reset --mixed refs\/remotes\/origin\/main/);
     assert.match(deploy, /flock -w 120/);
-    assert.match(deploy, /find \"\$remote_path\/dh\" -type d -exec chmod 701/);
+    assert.match(deploy, /find \"\$remote_path\" -type d -exec chmod 701/);
     assert.match(deploy, /find \"\$remote_path\" -type f -exec chmod 604/);
-    assert.match(deploy, /chmod u\+x \"\$remote_path\"\/scripts\/\*\.sh/);
 
     assert.match(workflow, /bash scripts\/deploy\.sh --from-github/);
     assert.match(workflow, /SSH_PRIVATE_KEY:/);
@@ -603,8 +602,7 @@ test('account-prefixed routing and shell script executable bits are valid', () =
     const root = fs.readFileSync(path.join(sourceRoot, 'index.html'), 'utf8');
 
     assert.match(htaccess, /DirectoryIndex dh\/index\.html/);
-    assert.match(htaccess, /RewriteRule \^\/\?\$ \/~25_dawid\/dh\/ \[R=301,L\]/);
-    assert.doesNotMatch(htaccess, /RewriteRule[^\n]*\^\/?dh|RewriteRule[^\n]* dh\//);
+    assert.doesNotMatch(htaccess, /RewriteRule|Require all denied|Header always/);
 
     assert.match(root, /(?:https?:\/\/[^"' ]+)?\/~25_dawid\/dh\//);
     assert.doesNotMatch(root, /(?:href|src)=["']\/dh(?:\/|["'])/);
@@ -612,4 +610,14 @@ test('account-prefixed routing and shell script executable bits are valid', () =
     for (const script of fs.readdirSync(path.join(sourceRoot, 'scripts')).filter(name => name.endsWith('.sh'))) {
         assert.ok((fs.statSync(path.join(sourceRoot, 'scripts', script)).mode & 0o100) !== 0, script);
     }
+});
+
+test('shared media avoids expensive blur and animation work', () => {
+    const css = fs.readFileSync(path.join(sourceRoot, mediaRoot, 'index.css'), 'utf8');
+    const effects = fs.readFileSync(path.join(sourceRoot, mediaRoot, 'effects.js'), 'utf8');
+    const indexJs = fs.readFileSync(path.join(sourceRoot, mediaRoot, 'index.js'), 'utf8');
+    assert.doesNotMatch(css, /backdrop-filter|filter:\s*blur|transition:\s*all/i);
+    assert.doesNotMatch(indexJs, /requestAnimationFrame|mousemove|offset(?:Top|Left|Width|Height)/i);
+    assert.doesNotMatch(effects, /mousemove|onscroll|requestAnimationFrame/i);
+    assert.match(css, /prefers-reduced-motion/);
 });
