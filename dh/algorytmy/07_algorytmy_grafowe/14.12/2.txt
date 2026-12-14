@@ -1,0 +1,12 @@
+=== ZADANIE 2 (BFS + odległości w C++) ===
+
+PYTANIE 1: Graf i start są te same. Dlaczego DFS i BFS dają inną kolejność?
+ODPOWIEDŹ:
+Oba algorytmy korzystają z innej struktury pomocniczej:
+- DFS używa stosu (LIFO / rekurencji), więc idzie jak najgłębiej jedną ścieżką, zanim sprawdzi pozostałych sąsiadów wierzchołka startowego.
+- BFS używa kolejki (FIFO), więc przeszukuje graf warstwami – najpierw odwiedza wszystkich bezpośrednich sąsiadów 0 (czyli 1, 3, 4), a dopiero potem ich sąsiadów (2, 5).
+
+PYTANIE 2: Dlaczego odległości liczy się w BFS, a nie w DFS? Podaj przykład z grafu G.
+ODPOWIEDŹ:
+BFS odwiedza wierzchołki w kolejności rosnącej liczby krawędzi od startu, więc pierwsze dotarcie do wierzchołka zawsze gwarantuje najkrótszą drogę. DFS może dotrzeć do bliskiego wierzchołka okrężną ścieżką.
+Przykład z grafu G: wierzchołek 4 (v5) jest bezpośrednim sąsiadem 0 (v1), więc jego prawdziwa odległość to 1 (co poprawnie wyznacza BFS). W drzewie DFS algorytm dociera do 4 ścieżką 0 -> 1 -> 2 -> 3 -> 4, co dałoby błędną odległość równą 4.
