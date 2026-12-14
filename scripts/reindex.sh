@@ -37,8 +37,8 @@ Uzycie:
   --recursive, -r  Indeksuj rowniez wszystkie publiczne podkatalogi.
   --exclude       Pomin wskazany katalog i jego podkatalogi; mozna powtarzac.
   --new           Utworz nowy folder i odswiez indeksy wszystkich rodzicow.
-  --force         Pozwol zastapic zwykly indeks, ale nie strone glowna
-                  ani katalogi chronione przez .noindex lub --exclude.
+    --force         Pozwol zastapic zwykly indeks, ale nie strone glowna
+                                    ani katalogi chronione przez .noindex, .noindex-page lub --exclude.
   --help, -h      Pokaz pomoc.
 
 Sciezki wzgledne sa liczone od korzenia projektu; domyslny folder to ".".
@@ -46,7 +46,8 @@ Pomijane sa ukryte wpisy, dowiazania symboliczne, node_modules oraz
 glowne katalogi bin/ i scripts/. Korzen projektu odpowiada ~/public_html/.
 Skrypt nie zapisuje poza projektem.
 Plik .noindex chroni caly katalog i jego podkatalogi. Link do niego zostaje
-w spisie rodzica. Strona dh/index.html wymaga znacznikow DYNAMIC_LINKS_START
+w spisie rodzica. Plik .noindex-page chroni tylko index.html, a podkatalogi
+nadal sa indeksowane. Strona dh/index.html wymaga znacznikow DYNAMIC_LINKS_START
 i DYNAMIC_LINKS_END; zmieniana jest tylko zawartosc pomiedzy nimi.
 HELP
 }
@@ -121,6 +122,10 @@ is_excluded_directory() {
     return 1
 }
 
+is_page_only_protected() {
+    [[ -e "$1/.noindex-page" || -L "$1/.noindex-page" ]]
+}
+
 html_escape() {
     local value="$1"
     # Quoting the entire expansion preserves unwanted backslashes in Bash 3.2.
@@ -177,7 +182,12 @@ collect_directories() {
         return
     fi
     [[ -r "$directory" && -x "$directory" ]] || die "Nie mozna odczytac katalogu: $directory"
-    DIRECTORIES+=("$directory")
+    if is_page_only_protected "$directory"; then
+        chmod 701 -- "$directory"
+        printf 'Chroniona dedykowana strona, indeksuje podkatalogi: %s/index.html\n' "$directory"
+    else
+        DIRECTORIES+=("$directory")
+    fi
     for entry in "$directory"/*; do
         [[ -d "$entry" && ! -L "$entry" ]] || continue
         is_public_directory "$entry" || continue
@@ -212,6 +222,8 @@ validate_output() {
     if [[ "$directory" == "$PERSONAL_ROOT" ]]; then
         [[ -f "$output" ]] || die "Brak osobistej strony glownej: $output. Przywroc plik ze znacznikami DYNAMIC_LINKS."
         validate_homepage "$output"
+    elif is_page_only_protected "$directory"; then
+        die "Dedykowana strona chroniona przez .noindex-page: $output"
     elif [[ -f "$output" && "$FORCE" == false ]] && ! grep -Fqx -- "$MARKER" "$output"; then
         die "Chroniony index.html: $output. Dodaj .noindex, uzyj --exclude lub swiadomie zastap plik przez --force."
     fi
@@ -220,10 +232,22 @@ validate_output() {
 render_entries() {
     local directory="$1" include_files="$2" entry name bytes size_label
     ENTRY_COUNT=0
+    if [[ "$directory" == "$PERSONAL_ROOT" ]]; then
+        for name in studia projekty o-mnie; do
+            entry="$directory/$name"
+            [[ -d "$entry" && ! -L "$entry" ]] || continue
+            printf '            <li class="dir-item" data-entry><a class="entry-name is-folder" href="./%s/"><strong>%s/</strong></a></li>\n' \
+                "$(url_encode "$name")" "$(html_escape "$name")"
+            ENTRY_COUNT=$((ENTRY_COUNT + 1))
+        done
+    fi
     for entry in "$directory"/*; do
         [[ -d "$entry" && ! -L "$entry" ]] || continue
         is_public_directory "$entry" || continue
         name="${entry##*/}"
+        if [[ "$directory" == "$PERSONAL_ROOT" ]]; then
+            case "$name" in studia|projekty|o-mnie) continue ;; esac
+        fi
         if [[ "$directory" == "$PERSONAL_ROOT" && "$name" == "semantyka" ]]; then
             printf '            <li class="dir-item" data-entry><a class="entry-name is-folder" href="https://buk.wzks.uj.edu.pl/ssjp2" target="_blank" rel="noopener noreferrer"><strong>semantyka/</strong></a></li>\n'
             ENTRY_COUNT=$((ENTRY_COUNT + 1))
@@ -306,53 +330,44 @@ ${root_redirect}
     <script src="${assets}${MEDIA_PUBLIC}/effects.js" defer></script>
 </head>
 <body class="dark-theme">
-    <header>
-HTML
-    if [[ "$directory" == "$PROJECT_ROOT" ]]; then
-        cat <<HTML
-        <div class="site-brand">
-            <a class="brand-logo-link" href="./dh/index.html" aria-label="Strona główna"><img class="brand-logo" src="./${MEDIA_PUBLIC}/FD.svg" alt="Logo Franciszka Dawida" width="64" height="64"></a>
-            <div>
-                <h1>~25_dawid/</h1>
-                <pre class="wierzba-logo" aria-label="Wierzba">kontakt: franciszek.dawid@student.uj.edu.pl
-\\_/\\_/ |_|\\___|_|  /___||_.__/ \\__,_|\n                     / /
-                    / /_
-                   / /
-                  / /
-                 /_/</pre>
-            </div>
-        </div>
-HTML
-    else
-        folder_name="${directory##*/}"
-        cat <<HTML
-        <div class="site-brand folder-brand">
-            <a class="brand-logo-link" href="${assets}dh/index.html" aria-label="Strona główna"><img class="brand-logo" src="${assets}${MEDIA_PUBLIC}/FD.svg" alt="Logo Franciszka Dawida" width="96" height="96"></a>
-            <h1><span>${escaped_server_path}</span></h1>
-        </div>
-HTML
-    fi
-    cat <<'HTML'
-        <button id="theme-toggle" type="button" aria-label="W&#322;&#261;cz jasny motyw">
+    <header class="site-header">
+        <nav class="topbar" aria-label="Nawigacja główna">
+            <a class="brand-mark" href="${assets}dh/" aria-label="Franciszek Dawid — strona główna">
+                <img class="logo-light" src="${assets}${MEDIA_PUBLIC}/FD.svg" alt="FD" width="34" height="34">
+                <img class="logo-dark" src="${assets}${MEDIA_PUBLIC}/FD-dark.svg" alt="" aria-hidden="true" width="34" height="34">
+            </a>
+            <div class="topbar-actions">
+                <div class="primary-nav">
+                    <a href="${assets}dh/studia/">Studia</a>
+                    <a href="${assets}dh/projekty/">Projekty</a>
+                    <a href="${assets}dh/o-mnie/">O mnie</a>
+                </div>
+                <button id="theme-toggle" type="button" aria-label="W&#322;&#261;cz jasny motyw">
             <span class="theme-mode mode-sun" aria-hidden="true">
-                <svg class="theme-icon" viewBox="0 0 24 24" focusable="false">
+                <svg class="theme-icon" width="18" height="18" viewBox="0 0 24 24" focusable="false">
                     <circle cx="12" cy="12" r="5"></circle>
                     <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
                 </svg>
                 <span>dzie&#324;</span>
             </span>
             <span class="theme-mode mode-moon" aria-hidden="true">
-                <svg class="theme-icon" viewBox="0 0 24 24" focusable="false">
+                <svg class="theme-icon" width="18" height="18" viewBox="0 0 24 24" focusable="false">
                     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                 </svg>
                 <span>noc</span>
             </span>
-        </button>
+                </button>
+            </div>
+        </nav>
     </header>
 HTML
     cat <<HTML
     <p id="theme-status" class="status-notice" role="status" hidden></p>
     <main>
+        <div class="page-intro">
+            <p class="eyebrow">INDEKS / FOLDER</p>
+            <h1>${escaped_server_path}</h1>
+        </div>
         <div class="filter-container">
             <label for="dir-filter">Filtruj zawarto&#347;&#263;</label>
             <input type="search" id="dir-filter" placeholder="Nazwa pliku lub katalogu..." autocomplete="off" aria-controls="dir-list">
@@ -361,7 +376,7 @@ HTML
 HTML
     if [[ "$directory" != "$PROJECT_ROOT" ]]; then
         cat <<'HTML'
-            <li class="dir-item parent-entry"><a class="entry-name is-folder" href="../" aria-label="Strona nadrzędna"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7" /></svg><span class="back-label">Cofnij</span></a></li>
+            <li class="dir-item parent-entry"><a class="entry-name is-folder" href="../" aria-label="Strona nadrzędna"><svg class="action-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7" /></svg><span class="back-label">Cofnij</span></a></li>
 HTML
     fi
     render_entries "$directory" true
@@ -375,7 +390,7 @@ HTML
     </main>
     <footer>
         <div><strong>Franciszek Dawid</strong><br><a href="mailto:franciszek.dawid@student.uj.edu.pl">franciszek.dawid@student.uj.edu.pl</a></div>
-        <nav class="footer-links" aria-label="Repozytorium"><a class="repo-button" href="https://github.com/sh3kda/wierzba" target="_blank" rel="noopener noreferrer"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.4-.4 7-1.7 7-7.5A5.8 5.8 0 0 0 19.5 3 5.4 5.4 0 0 0 19.4 0S18.1-.4 15 1.5a13.4 13.4 0 0 0-7 0C4.9-.4 3.6 0 3.6 0A5.4 5.4 0 0 0 3.5 3 5.8 5.8 0 0 0 2 7c0 5.8 3.6 7.1 7 7.5A4.8 4.8 0 0 0 8 18v4"/><path d="M8 19c-3 .9-3-1.5-4.2-2"/></svg><span>Repozytorium GitHub</span></a></nav>
+        <nav class="footer-links" aria-label="Repozytorium"><a class="repo-button" href="https://github.com/sh3kda/wierzba" target="_blank" rel="noopener noreferrer"><svg class="action-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.4-.4 7-1.7 7-7.5A5.8 5.8 0 0 0 19.5 3 5.4 5.4 0 0 0 19.4 0S18.1-.4 15 1.5a13.4 13.4 0 0 0-7 0C4.9-.4 3.6 0 3.6 0A5.4 5.4 0 0 0 3.5 3 5.8 5.8 0 0 0 2 7c0 5.8 3.6 7.1 7 7.5A4.8 4.8 0 0 0 8 18v4"/><path d="M8 19c-3 .9-3-1.5-4.2-2"/></svg><span>Repozytorium GitHub</span></a></nav>
         <div>Ostatnia modyfikacja: <span id="last-modified"></span></div>
     </footer>
 </body>
@@ -433,6 +448,9 @@ is_public_directory "$TARGET_DIR" || die "Folder techniczny lub ukryty: $TARGET_
 if [[ "$RECURSIVE" == false ]] && is_excluded_directory "$TARGET_DIR"; then
     die "Katalog chroniony przez .noindex lub --exclude: $TARGET_DIR"
 fi
+if [[ "$RECURSIVE" == false ]] && is_page_only_protected "$TARGET_DIR"; then
+    die "Dedykowana strona chroniona przez .noindex-page: $TARGET_DIR/index.html"
+fi
 
 DIRECTORIES=()
 if [[ "$CREATE_NEW" == true ]]; then
@@ -459,7 +477,7 @@ fi
 for directory in "${DIRECTORIES[@]}"; do
     validate_output "$directory"
 done
-for asset in index.css index.js effects.js FD.svg; do
+for asset in index.css index.js effects.js FD.svg FD-dark.svg; do
     [[ -f "$PROJECT_ROOT/$MEDIA_PUBLIC/$asset" ]] || die "Brak zasobu: $MEDIA_PUBLIC/$asset"
 done
 if stat -c '%s' "$SCRIPT_DIR/reindex.sh" >/dev/null 2>&1; then

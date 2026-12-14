@@ -47,7 +47,7 @@ function fixture(t) {
     for (const file of [
         '.gitignore', 'scripts/publish.sh', 'scripts/reindex.sh',
         'dh/index.html', `${mediaRoot}/index.css`, `${mediaRoot}/index.js`,
-        `${mediaRoot}/effects.js`, `${mediaRoot}/FD.svg`
+        `${mediaRoot}/effects.js`, `${mediaRoot}/FD.svg`, `${mediaRoot}/FD-dark.svg`
     ]) {
         fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
         fs.copyFileSync(path.join(sourceRoot, file), path.join(root, file));

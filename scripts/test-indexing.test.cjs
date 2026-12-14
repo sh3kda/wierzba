@@ -7,14 +7,13 @@ const { test } = require('node:test');
 
 const sourceRoot = path.resolve(__dirname, '..');
 const mediaRoot = 'dh/studia/web/media';
-const favicon = `<link rel="icon" type="image/svg+xml" href="https://wierzba.wzks.uj.edu.pl/~25_dawid/${mediaRoot}/UJ_favicon.svg">`;
 const generatedFavicon = `<link rel="icon" type="image/svg+xml" href="https://wierzba.wzks.uj.edu.pl/~25_dawid/${mediaRoot}/FD.svg">`;
 
 function fixture(t) {
     const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'wierzba-index-test-')));
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
     const files = ['index.html', 'dh/index.html', 'scripts/reindex.sh',
-        `${mediaRoot}/index.css`, `${mediaRoot}/index.js`, `${mediaRoot}/effects.js`, `${mediaRoot}/FD.svg`];
+        `${mediaRoot}/index.css`, `${mediaRoot}/index.js`, `${mediaRoot}/effects.js`, `${mediaRoot}/FD.svg`, `${mediaRoot}/FD-dark.svg`];
     for (const file of files) {
         fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
         fs.copyFileSync(path.join(sourceRoot, file), path.join(root, file));
@@ -93,27 +92,30 @@ test('recursive indexing covers public folders, sizes, assets, exclusions and re
         assert.ok(html.includes(generatedFavicon));
         if (directory === '') {
             assert.equal(entryLinks(html)[0], './dh/');
-        } else {
+        } else if (directory !== 'dh') {
             assert.ok(html.includes('href="../"'));
             assert.ok(html.includes('<span class="back-label">Cofnij</span>'));
         }
-        assert.ok(html.includes('id="dir-filter"'));
+        if (directory !== 'dh') assert.ok(html.includes('id="dir-filter"'));
         assert.equal((html.match(/<svg class="theme-icon"/g) || []).length, 2);
+        assert.ok(html.includes('class="topbar"'));
+        assert.ok(html.includes('FD-dark.svg'));
         assert.ok(!html.includes(project.root));
         assert.ok(!html.includes('[DIR]') && !html.includes('[FILE]'));
         const serverPath = `~25_dawid/${directory ? directory + '/' : ''}`;
         if (directory === 'dh') {
-            assert.ok(html.includes('<h1 class="page-title">'));
-            assert.ok(html.includes('class="title-logo"'));
-            assert.ok(html.includes('width="128" height="128"'));
-            assert.ok(html.includes(`<p class="directory-path">${serverPath}</p>`));
+            assert.ok(html.includes('<h1 id="home-title">'));
+            assert.ok(html.includes('href="./studia/"'));
+            assert.ok(html.includes('href="./projekty/"'));
+            assert.ok(html.includes('href="./o-mnie/"'));
         } else if (directory === '') {
             assert.ok(html.includes(`<h1>${serverPath}</h1>`));
         } else {
-            assert.ok(html.includes(`<h1><span>${serverPath}</span></h1>`));
-            assert.ok(!html.includes('class="title-logo"'));
+            assert.ok(html.includes(`<h1>${serverPath}</h1>`));
+            assert.ok(html.includes('class="page-intro"'));
         }
-        assert.ok(html.includes(`<title>${serverPath}</title>`));
+        if (directory === 'dh') assert.ok(html.includes('<title>Franciszek Dawid — indeks osobisty</title>'));
+        else assert.ok(html.includes(`<title>${serverPath}</title>`));
         assert.ok(!html.includes('Index of'));
         for (const [pattern, asset] of [
             [/<link rel="stylesheet" href="([^"]+)">/, 'index.css'],
@@ -318,7 +320,7 @@ test('.noindex preserves entire websites and descendants, including with --force
         assert.equal(fs.statSync(path.join(project.root, protectedPath, 'index.html')).mtimeMs, modifiedBefore);
         assert.ok(!fs.existsSync(path.join(project.root, protectedPath, 'assets/sub/index.html')));
         assert.ok(entryLinks(project.index('web/laby')).includes('./projekt/'));
-        assert.ok(project.index('web/laby/projekt-copy').includes('<span>~25_dawid/web/laby/projekt-copy/</span>'));
+        assert.ok(project.index('web/laby/projekt-copy').includes('<h1>~25_dawid/web/laby/projekt-copy/</h1>'));
     }
     project.run(['--force', '--', protectedPath], 1);
     project.run(['--', `${protectedPath}/assets`], 1);
@@ -387,22 +389,20 @@ test('human file sizes use decimal B, KB, MB and GB at the exact unit thresholds
     assert.doesNotMatch(html, /\b[KMGTPE]iB\b/);
 });
 
-test('personal greeting pairs the FD logo above the directory path', () => {
+test('personal landing page uses the shared compact navigation without a greeting hero', () => {
     const homepage = fs.readFileSync(path.join(sourceRoot, 'dh/index.html'), 'utf8');
-    const titleStart = homepage.indexOf('<h1 class="page-title">');
-    const pathStart = homepage.indexOf('<p class="directory-path">');
-    assert.ok(titleStart >= 0 && pathStart > titleStart);
-    const title = homepage.slice(titleStart, pathStart);
-    assert.ok(title.includes('<img class="title-logo" src="./studia/web/media/FD.svg" alt="Logo FD" width="128" height="128">'));
-    assert.ok(title.includes('<span>Cześć!'));
+    assert.ok(homepage.includes('class="topbar"'));
+    assert.ok(homepage.includes('href="./studia/"'));
+    assert.ok(homepage.includes('href="./projekty/"'));
+    assert.ok(homepage.includes('href="./o-mnie/"'));
+    assert.ok(homepage.includes('src="./studia/web/media/FD.svg"'));
+    assert.ok(homepage.includes('src="./studia/web/media/FD-dark.svg"'));
+    assert.doesNotMatch(homepage, /Franciszek Dawid Cześć!|<span>Cześć!/);
 
     const css = fs.readFileSync(path.join(sourceRoot, mediaRoot, 'index.css'), 'utf8');
-    const titleStyles = css.match(/\.page-title \{([^}]+)\}/)[1];
-    const logoStyles = css.match(/\.title-logo \{([^}]+)\}/)[1];
-    assert.match(titleStyles, /font-size:\s*clamp\(2\.1rem, 5vw, 3rem\)/);
-    assert.match(logoStyles, /width:\s*clamp\(72px, 12vw, 128px\)/);
-    assert.match(logoStyles, /height:\s*clamp\(72px, 12vw, 128px\)/);
-    assert.doesNotMatch(homepage, /Studencka przestrzeń z projektami laboratoryjnymi/);
+    assert.match(css, /\.brand-mark \{[^}]*width: 34px;[^}]*height: 34px/);
+    assert.match(css, /\.logo-dark \{ display: none; \}/);
+    assert.match(css, /body\.dark-theme \.logo-dark \{ display: block; \}/);
     homepageParts(homepage);
     assert.ok(fs.existsSync(path.join(sourceRoot, 'dh/studia/web/laby/projekt/.noindex')));
     const workflow = fs.readFileSync(path.join(sourceRoot, '.github/workflows/deploy.yml'), 'utf8');
@@ -415,7 +415,7 @@ test('personal greeting pairs the FD logo above the directory path', () => {
 test('portfolio is the protected projects landing page and survives scheduled reindexing', t => {
     const project = fixture(t);
     project.mkdir('dh/projekty');
-    for (const file of ['index.html', '.noindex']) {
+    for (const file of ['index.html', '.noindex-page']) {
         fs.copyFileSync(path.join(sourceRoot, 'dh/projekty', file), path.join(project.root, 'dh/projekty', file));
     }
     const original = project.index('dh/projekty');
@@ -430,42 +430,47 @@ test('portfolio is the protected projects landing page and survives scheduled re
     }
 });
 
-test('portfolio describes all current projects in Polish and links to existing materials', () => {
+test('portfolio showcases all current projects with lazy real thumbnails and valid local materials', () => {
     const directory = path.join(sourceRoot, 'dh/projekty');
     const html = fs.readFileSync(path.join(directory, 'index.html'), 'utf8');
-    const cards = [...html.matchAll(/<li class="project-item"[^>]*data-entry[^>]*>([\s\S]*?)<\/li>/g)]
+    const cards = [...html.matchAll(/<article class="project-card[^>]*>([\s\S]*?)<\/article>/g)]
         .map(match => match[1]);
     assert.equal(cards.length, 5);
-    for (const name of ['czyPrzejade', 'En Passant', 'Reign of Abaddon', 'Retinere', 'ZaWah\u0119']) {
-        assert.ok(cards.some(card => card.includes(`<div class="project-title">${name} `)), name);
+    for (const name of ['czyPrzejadę', 'En Passant', 'Reign of Abaddon', 'Retinere', 'ZaWahę']) {
+        assert.ok(cards.some(card => card.includes(name)), name);
     }
     for (const card of cards) {
-        assert.match(card, /class="entry-name"/);
         assert.match(card, /class="project-tags"/);
         assert.match(card, /<p>[^<]+<\/p>/);
-        assert.match(card, /class="project-links"/);
     }
-    const localLinks = [...html.matchAll(/href="(\.\/[^"]+)"/g)].map(match => match[1]);
-    assert.equal(localLinks.length, 5);
+    const localLinks = [...html.matchAll(/(?:href|src)="(\.\/[^\"]+)"/g)].map(match => match[1]).filter(url => url !== './');
+    assert.ok(localLinks.length >= 8);
     for (const url of localLinks) {
         assert.ok(fs.statSync(path.resolve(directory, decodeURIComponent(url))).isFile(), url);
     }
+    assert.equal((html.match(/loading="lazy" decoding="async"/g) || []).length, 4);
     for (const folder of ['En-Passant', 'Reign-of-Abaddon', 'Retinere', 'ZaWahe']) {
         assert.ok(localLinks.some(url => url.startsWith(`./${folder}/`)), folder);
     }
     assert.ok(html.includes('https://www.figma.com/proto/FmbcSzlkKzczkZw2BL6p0S/'));
 });
 
-test('only czyPrzejade has a filled accessible SVG star directly right of its title', () => {
+test('project showcase uses asymmetric cards, clear calls to action and protected child indexing', t => {
     const html = fs.readFileSync(path.join(sourceRoot, 'dh/projekty/index.html'), 'utf8');
-    assert.equal((html.match(/class="project-favorite"/g) || []).length, 1);
-    assert.match(html, /<div class="project-title">czyPrzejade [^<]+<\/div>\s*<svg class="project-favorite" width="28" height="28" viewBox="0 0 24 24" role="img" aria-label="Ulubiony projekt" focusable="false">[\s\S]*?<title>Ulubiony projekt<\/title>[\s\S]*?<\/svg>/);
-    assert.ok(html.includes('href="../studia/web/media/index.css?v=favorite-3"'));
+    assert.ok(html.includes('class="project-card featured"'));
+    assert.ok(html.includes('class="project-cta"'));
+    assert.ok(html.includes('href="../studia/web/media/index.css"'));
     const css = fs.readFileSync(path.join(sourceRoot, mediaRoot, 'index.css'), 'utf8');
-    assert.match(css, /\.project-favorite \{[^}]*color:\s*var\(--link-color\)/);
-    assert.match(css, /\.project-favorite \{[^}]*width: 28px;[^}]*height: 28px;/);
-    assert.match(css, /\.project-favorite \{[^}]*fill: currentColor;[^}]*fill-opacity: 1;/);
-    assert.match(css, /\.project-heading \{[^}]*display: inline-grid;[^}]*grid-template-columns: minmax\(0, 1fr\) 28px;/);
+    assert.match(css, /\.project-card\.featured \{ grid-column: span 4; grid-row: span 2; \}/);
+    const project = fixture(t);
+    project.mkdir('dh/projekty/child/grandchild');
+    project.write('dh/projekty/.noindex-page', '');
+    project.write('dh/projekty/index.html', '<h1>Keep showcase</h1>');
+    project.run(['--', 'dh/projekty'], 1);
+    project.run(['--recursive']);
+    assert.equal(project.index('dh/projekty'), '<h1>Keep showcase</h1>');
+    assert.ok(project.index('dh/projekty/child').includes('Generated by scripts/reindex.sh'));
+    assert.ok(project.index('dh/projekty/child/grandchild').includes('Generated by scripts/reindex.sh'));
 });
 
 test('crawler policy stays scoped to this user and authorship names original work', () => {
@@ -479,23 +484,16 @@ test('crawler policy stays scoped to this user and authorship names original wor
     assert.ok(humans.includes('Third-party materials belong to their respective authors.'));
 });
 
-test('root logo preserves ASCII art and link color across regeneration', t => {
+test('generated index uses shared logo assets and keeps deterministic output', t => {
     const project = fixture(t);
     project.run(['--recursive']);
-    const logo = project.index().match(/<pre class="wierzba-logo"[^>]*>([\s\S]*?)<\/pre>/);
-    assert.ok(logo);
-    assert.equal(logo[1].split('\n').length, 6);
-    assert.ok(logo[1].includes('\\_/\\_/ |_|\\___|_|  /___||_.__/ \\__,_|'));
-    assert.ok(logo[1].includes('kontakt: franciszek.dawid@student.uj.edu.pl'));
-    assert.ok(!project.index('web').includes('wierzba-logo'));
+    assert.ok(project.index().includes('class="topbar"'));
+    assert.ok(project.index().includes('FD-dark.svg'));
+    assert.ok(project.index().includes('href="./dh/projekty/"'));
+    assert.ok(project.index().includes('href="./dh/o-mnie/"'));
     const before = project.index();
     project.run(['--recursive']);
     assert.equal(project.index(), before);
-    const css = fs.readFileSync(path.join(sourceRoot, mediaRoot, 'index.css'), 'utf8');
-    const styles = css.match(/\.wierzba-logo \{([^}]+)\}/)[1];
-    assert.match(styles, /color:\s*var\(--link-color\)/);
-    assert.match(styles, /white-space:\s*pre;/);
-    assert.match(styles, /overflow-x:\s*auto;/);
 });
 
 test('README uses UTF-8 text responses without changing other file types', () => {
@@ -523,18 +521,23 @@ test('parent root is bootstrapped and all lists follow physical additions and de
     assert.ok(project.index().includes('~25_dawid/'));
 });
 
-test('preserved pages share the theme, filter and favicon; GitHub Actions deploys after tests', () => {
-    for (const relative of ['index.html', 'dh/index.html', 'dh/projekty/index.html']) {
+test('preserved pages share navigation and themes; GitHub Actions deploys after tests', () => {
+    for (const relative of ['index.html', 'dh/index.html', 'dh/projekty/index.html', 'dh/o-mnie/index.html']) {
         const html = fs.readFileSync(path.join(sourceRoot, relative), 'utf8');
-        assert.ok(html.includes(relative === 'dh/projekty/index.html' ? favicon : generatedFavicon));
+        assert.ok(html.includes(generatedFavicon));
         assert.ok(html.includes('<body class="dark-theme">'));
         assert.ok(html.includes('<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">'));
-        assert.ok(html.includes('id="dir-filter"') && html.includes('id="dir-list"'));
+        assert.ok(html.includes('class="topbar"'));
+        assert.ok(html.includes('FD-dark.svg'));
     }
     const homepage = fs.readFileSync(path.join(sourceRoot, 'dh/index.html'), 'utf8');
-    assert.ok(homepage.includes('Cześć!'));
-    assert.ok(homepage.includes('~25_dawid/dh/'));
-    assert.doesNotMatch(homepage, /Studencka przestrzeń z projektami laboratoryjnymi/);
+    assert.ok(homepage.includes('Notatki,<br>projekty,<br>rzeczy w ruchu.'));
+    assert.doesNotMatch(homepage, /Franciszek Dawid Cześć!|<span>Cześć!/);
+    const about = fs.readFileSync(path.join(sourceRoot, 'dh/o-mnie/index.html'), 'utf8');
+    assert.ok(about.includes('23 lata'));
+    assert.ok(about.includes('Elektronicznego Przetwarzania Informacji'));
+    assert.ok(about.includes('Pop!_OS'));
+    assert.ok(about.includes('github.com/sh3kda'));
     const workflow = fs.readFileSync(path.join(sourceRoot, '.github/workflows/deploy.yml'), 'utf8');
     assert.match(workflow, /branches:\s*\n\s*- main/);
     assert.match(workflow, /workflow_dispatch:/);
@@ -559,12 +562,14 @@ test('link colors have readable normal and hover contrast in both themes', () =>
             assert.ok((Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05) >= 4.5);
         }
     }
-    assert.ok(css.includes('--bg-page: #ecefe8'));
-    assert.ok(css.includes('--bg-card: #f8faf6'));
-    assert.ok(css.includes('--bg-page: #101512'));
-    assert.ok(css.includes('--bg-card: #171d19'));
-    assert.ok(css.includes('--border-subtle: #242f28'));
-    assert.ok(css.includes('--color-cta-accent: #f59e0b'));
+    assert.ok(css.includes('--bg-page: #e4dcc0'));
+    assert.ok(css.includes('--bg-card: #ece6ce'));
+    assert.ok(css.includes('--bg-raised: #d8cfa8'));
+    assert.ok(css.includes('--bg-page: #121418'));
+    assert.ok(css.includes('--bg-card: #191d24'));
+    assert.ok(css.includes('--bg-raised: #212731'));
+    assert.ok(css.includes('--border-subtle: #2c3442'));
+    assert.ok(css.includes('--color-cta-accent: #ff7a1a'));
 });
 
 test('deployment uses rsync filters and sync-only GitHub repository alignment', () => {
