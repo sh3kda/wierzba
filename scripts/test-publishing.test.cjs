@@ -6,6 +6,9 @@ const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 
 const sourceRoot = path.resolve(__dirname, '..');
+const mediaRoot = fs.existsSync(path.join(sourceRoot, 'dh/web/media'))
+    ? 'dh/web/media'
+    : 'dh/studia/web/media';
 
 function fixture(t) {
     const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'wierzba-publish-test-'));
@@ -45,7 +48,8 @@ function fixture(t) {
     local('read-tree', 'HEAD');
     for (const file of [
         '.gitignore', 'scripts/publish.sh', 'scripts/reindex.sh',
-        'dh/index.html', 'dh/web/media/index.css', 'dh/web/media/index.js', 'dh/web/media/effects.js', 'dh/web/media/FD.svg'
+        'dh/index.html', `${mediaRoot}/index.css`, `${mediaRoot}/index.js`,
+        `${mediaRoot}/effects.js`, `${mediaRoot}/FD.svg`
     ]) {
         fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
         fs.copyFileSync(path.join(sourceRoot, file), path.join(root, file));

@@ -6,13 +6,18 @@ const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 
 const sourceRoot = path.resolve(__dirname, '..');
-const favicon = '<link rel="icon" type="image/svg+xml" href="https://wierzba.wzks.uj.edu.pl/~25_dawid/dh/web/media/UJ_favicon.svg">';
-const generatedFavicon = '<link rel="icon" type="image/svg+xml" href="https://wierzba.wzks.uj.edu.pl/~25_dawid/dh/web/media/FD.svg">';
+const mediaRoot = fs.existsSync(path.join(sourceRoot, 'dh/web/media'))
+    ? 'dh/web/media'
+    : 'dh/studia/web/media';
+const favicon = `<link rel="icon" type="image/svg+xml" href="https://wierzba.wzks.uj.edu.pl/~25_dawid/${mediaRoot}/UJ_favicon.svg">`;
+const generatedFavicon = `<link rel="icon" type="image/svg+xml" href="https://wierzba.wzks.uj.edu.pl/~25_dawid/${mediaRoot}/FD.svg">`;
 
 function fixture(t) {
     const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'wierzba-index-test-')));
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-    for (const file of ['index.html', 'dh/index.html', 'scripts/reindex.sh', 'dh/web/media/index.css', 'dh/web/media/index.js', 'dh/web/media/effects.js', 'dh/web/media/FD.svg']) {
+    const files = ['index.html', 'dh/index.html', 'scripts/reindex.sh',
+        `${mediaRoot}/index.css`, `${mediaRoot}/index.js`, `${mediaRoot}/effects.js`, `${mediaRoot}/FD.svg`];
+    for (const file of files) {
         fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
         fs.copyFileSync(path.join(sourceRoot, file), path.join(root, file));
     }
@@ -77,7 +82,8 @@ test('recursive indexing covers public folders, sizes, assets, exclusions and re
     fs.symlinkSync(path.join(project.root, 'web/a.txt'), path.join(project.root, 'linked.txt'));
     project.run(['--recursive']);
 
-    const directories = ['', 'dh', 'dh/web', 'dh/web/media', 'empty', 'web', 'web/lab', 'web/lab/sub'];
+    const mediaParent = path.posix.dirname(mediaRoot);
+    const directories = ['', 'dh', mediaParent, mediaRoot, 'empty', 'web', 'web/lab', 'web/lab/sub'];
     const before = directories.map(directory => project.index(directory));
     for (let i = 0; i < directories.length; i++) {
         const html = before[i];
@@ -116,9 +122,10 @@ test('recursive indexing covers public folders, sizes, assets, exclusions and re
             [/<script src="([^"]+)" defer>/, 'index.js']
         ]) {
             const url = html.match(pattern)[1];
-            assert.equal(path.resolve(project.root, directory, url), path.join(project.root, 'dh/web/media', asset));
+            assert.equal(path.resolve(project.root, directory, url), path.join(project.root, mediaRoot, asset));
         }
-        assert.equal(fs.statSync(path.join(project.root, directory, 'index.html')).mode & 0o777, 0o644);
+        assert.equal(fs.statSync(path.join(project.root, directory)).mode & 0o777, 0o701);
+        assert.equal(fs.statSync(path.join(project.root, directory, 'index.html')).mode & 0o777, 0o604);
     }
     assert.deepEqual(entryLinks(project.index()), ['./dh/', './empty/', './web/', './root-file.txt']);
     assert.match(project.index(), /<strong>empty\/<\/strong>/);
@@ -185,8 +192,8 @@ test('new public directories stay traversable with a restrictive caller umask', 
     assert.ifError(result.error);
     assert.equal(result.status, 0, result.stderr);
     for (const directory of ['web/public', 'web/public/leaf']) {
-        assert.equal(fs.statSync(path.join(project.root, directory)).mode & 0o777, 0o755);
-        assert.equal(fs.statSync(path.join(project.root, directory, 'index.html')).mode & 0o777, 0o644);
+        assert.equal(fs.statSync(path.join(project.root, directory)).mode & 0o777, 0o701);
+        assert.equal(fs.statSync(path.join(project.root, directory, 'index.html')).mode & 0o777, 0o604);
     }
 });
 
@@ -388,10 +395,10 @@ test('personal greeting pairs the FD logo above the directory path', () => {
     const pathStart = homepage.indexOf('<p class="directory-path">');
     assert.ok(titleStart >= 0 && pathStart > titleStart);
     const title = homepage.slice(titleStart, pathStart);
-    assert.ok(title.includes('<img class="title-logo" src="./web/media/FD.svg" alt="Logo FD" width="128" height="128">'));
+    assert.ok(title.includes('<img class="title-logo" src="./studia/web/media/FD.svg" alt="Logo FD" width="128" height="128">'));
     assert.ok(title.includes('<span>Cześć!'));
 
-    const css = fs.readFileSync(path.join(sourceRoot, 'dh/web/media/index.css'), 'utf8');
+    const css = fs.readFileSync(path.join(sourceRoot, mediaRoot, 'index.css'), 'utf8');
     const titleStyles = css.match(/\.page-title \{([^}]+)\}/)[1];
     const logoStyles = css.match(/\.title-logo \{([^}]+)\}/)[1];
     assert.match(titleStyles, /font-size:\s*clamp\(2\.1rem, 5vw, 3rem\)/);
@@ -399,7 +406,7 @@ test('personal greeting pairs the FD logo above the directory path', () => {
     assert.match(logoStyles, /height:\s*clamp\(72px, 12vw, 128px\)/);
     assert.doesNotMatch(homepage, /Studencka przestrzeń z projektami laboratoryjnymi/);
     homepageParts(homepage);
-    assert.ok(fs.existsSync(path.join(sourceRoot, 'dh/web/laby/projekt/.noindex')));
+    assert.ok(fs.existsSync(path.join(sourceRoot, 'dh/studia/web/laby/projekt/.noindex')));
     const workflow = fs.readFileSync(path.join(sourceRoot, '.github/workflows/deploy.yml'), 'utf8');
     assert.match(workflow, /branches:\s*\n\s*- main/);
     assert.match(workflow, /workflow_dispatch:/);
@@ -455,8 +462,8 @@ test('only czyPrzejade has a filled accessible SVG star directly right of its ti
     const html = fs.readFileSync(path.join(sourceRoot, 'dh/projekty/index.html'), 'utf8');
     assert.equal((html.match(/class="project-favorite"/g) || []).length, 1);
     assert.match(html, /<div class="project-title">czyPrzejade [^<]+<\/div>\s*<svg class="project-favorite" width="28" height="28" viewBox="0 0 24 24" role="img" aria-label="Ulubiony projekt" focusable="false">[\s\S]*?<title>Ulubiony projekt<\/title>[\s\S]*?<\/svg>/);
-    assert.ok(html.includes('href="../web/media/index.css?v=favorite-3"'));
-    const css = fs.readFileSync(path.join(sourceRoot, 'dh/web/media/index.css'), 'utf8');
+    assert.ok(html.includes('href="../studia/web/media/index.css?v=favorite-3"'));
+    const css = fs.readFileSync(path.join(sourceRoot, mediaRoot, 'index.css'), 'utf8');
     assert.match(css, /\.project-favorite \{[^}]*color:\s*var\(--link-color\)/);
     assert.match(css, /\.project-favorite \{[^}]*width: 28px;[^}]*height: 28px;/);
     assert.match(css, /\.project-favorite \{[^}]*fill: currentColor;[^}]*fill-opacity: 1;/);
@@ -486,7 +493,7 @@ test('root logo preserves ASCII art and link color across regeneration', t => {
     const before = project.index();
     project.run(['--recursive']);
     assert.equal(project.index(), before);
-    const css = fs.readFileSync(path.join(sourceRoot, 'dh/web/media/index.css'), 'utf8');
+    const css = fs.readFileSync(path.join(sourceRoot, mediaRoot, 'index.css'), 'utf8');
     const styles = css.match(/\.wierzba-logo \{([^}]+)\}/)[1];
     assert.match(styles, /color:\s*var\(--link-color\)/);
     assert.match(styles, /white-space:\s*pre;/);
@@ -537,7 +544,7 @@ test('preserved pages share the theme, filter and favicon; GitHub Actions deploy
 });
 
 test('link colors have readable normal and hover contrast in both themes', () => {
-    const css = fs.readFileSync(path.join(sourceRoot, 'dh/web/media/index.css'), 'utf8');
+    const css = fs.readFileSync(path.join(sourceRoot, mediaRoot, 'index.css'), 'utf8');
     function luminance(hex) {
         return hex.match(/[0-9a-f]{2}/gi).map(value => {
             const channel = parseInt(value, 16) / 255;
@@ -569,18 +576,46 @@ test('deployment uses rsync filters and sync-only GitHub repository alignment', 
 
     assert.match(deploy, /SSH_HOST:\?SSH_HOST is required/);
     assert.match(deploy, /SSH_REMOTE_PATH:\?SSH_REMOTE_PATH is required/);
+    assert.match(deploy, /--delete-after/);
+    assert.match(deploy, /--chmod=Du=rwx,Dg-rwx,Do=x,Fu\+rw,Fg-rwx,Fo=r/);
     assert.match(deploy, /--from-github/);
     assert.match(deploy, /reindex\.sh.*--recursive/);
     assert.match(deploy, /fetch --no-tags origin refs\/heads\/main:refs\/remotes\/origin\/main/);
     assert.match(deploy, /merge-base --is-ancestor HEAD refs\/remotes\/origin\/main/);
     assert.match(deploy, /reset --mixed refs\/remotes\/origin\/main/);
     assert.match(deploy, /flock -w 120/);
+    assert.match(deploy, /find \"\$remote_path\/dh\" -type d -exec chmod 701/);
+    assert.match(deploy, /find \"\$remote_path\/dh\" -type f -exec chmod 604/);
+    assert.match(deploy, /chmod u\+x \"\$remote_path\"\/scripts\/\*\.sh/);
 
     assert.match(workflow, /bash scripts\/deploy\.sh --from-github/);
     assert.match(workflow, /SSH_PRIVATE_KEY:/);
     assert.doesNotMatch(workflow, /scripts\/publish\.sh/);
     assert.doesNotMatch(deploy, /25_dawid@|wierzba\.wzks\.uj\.edu\.pl/);
 
+    assert.match(filters, /P \/dh\/bazy-danych\//);
+    assert.match(filters, /P \/dh\/bazy-danych\/\*\.php/);
+    assert.match(filters, /P \/dh\/bazy-danych\/\*\.txt/);
+    assert.match(filters, /P \/dh\/studia\/bazy-danych\//);
+    assert.match(filters, /P \/dh\/bd2\//);
+    assert.match(filters, /P \/dh\/bd2\/\*\.php/);
+    assert.match(filters, /P \/dh\/bd2\/\*\.txt/);
+    assert.doesNotMatch(filters, /^P \*$/m);
     assert.match(filters, /- \.github\//);
-    assert.match(filters, /P \*/);
+});
+
+test('account-prefixed routing and shell script executable bits are valid', () => {
+    const htaccess = fs.readFileSync(path.join(sourceRoot, '.htaccess'), 'utf8');
+    const root = fs.readFileSync(path.join(sourceRoot, 'index.html'), 'utf8');
+
+    assert.match(htaccess, /DirectoryIndex dh\/index\.html/);
+    assert.match(htaccess, /RewriteRule \^\$ \/~25_dawid\/dh\/ \[R=301,L\]/);
+    assert.doesNotMatch(htaccess, /RewriteRule[^\n]*\^\/?dh|RewriteRule[^\n]* dh\//);
+
+    assert.match(root, /(?:https?:\/\/[^"' ]+)?\/~25_dawid\/dh\//);
+    assert.doesNotMatch(root, /(?:href|src)=["']\/dh(?:\/|["'])/);
+
+    for (const script of fs.readdirSync(path.join(sourceRoot, 'scripts')).filter(name => name.endsWith('.sh'))) {
+        assert.ok((fs.statSync(path.join(sourceRoot, 'scripts', script)).mode & 0o100) !== 0, script);
+    }
 });

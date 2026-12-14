@@ -25,6 +25,8 @@ SSH_OPTS=(-p "$SSH_PORT" -i "$SSH_KEY" -o BatchMode=yes -o StrictHostKeyChecking
 RSYNC_SSH="ssh ${SSH_OPTS[*]}"
 
 rsync "${OPTIONS[@]}" \
+    --delete-after \
+    --chmod=Du=rwx,Dg-rwx,Do=x,Fu+rw,Fg-rwx,Fo=r \
     --filter="merge $SCRIPT_DIR/deploy.filters" \
     --rsync-path="flock -w 120 ${SSH_PUBLISH_LOCK} rsync" \
     -e "$RSYNC_SSH" \
@@ -55,6 +57,10 @@ flock -w 120 9 || {
     exit 1
 }
 
+chmod u+x "$remote_path"/scripts/*.sh
+find "$remote_path" -type d -exec chmod 701 {} +
+find "$remote_path/dh" -type f -exec chmod 604 {} +
+find "$remote_path/dh" -type d -exec chmod 701 {} +
 bash "$remote_path/scripts/reindex.sh" --recursive
 
 git -C "$remote_path" --git-dir="$repository" --work-tree="$remote_path" \

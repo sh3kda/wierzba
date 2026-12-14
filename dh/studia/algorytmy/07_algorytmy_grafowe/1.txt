@@ -1,0 +1,13 @@
+=== ZADANIE 1 (DFS w C++) ===
+
+PYTANIE 1: Usun w dfs warunek odwiedzony[j] i uruchom program. Co sie dzieje i dlaczego?
+ODPOWIEDZ:
+Program wpada w nieskobczoną rekurencje (0 -> 1 -> 0..), poniewaz graf jest nieskierowany i z wierzcholka 1 algorytm natychmiast wraca do 0. Skutkuje to przepelnieniem stosu wywolan (stack overflow) i awaryjnym zakonczeniem programu.
+
+PYTANIE 2: DFS wypisal 0 1 2 3 4 5 6. Czy DFS zawsze wypisuje wierzcholki rosnaco? W których miejscach algorytm się cofal?
+ODPOWIEDZ:
+Nie, kolejnosc 0 1 2 3 4 5 6 wynika z układu krawędzi w grafie G.
+Algorytm cofal sie:
+- z 4 do 3 (wierzcholek 4 nie miał już nieodwiedzonych sasiadow),
+- z 5 przez 3 do 2 (po odwiedzeniu 5 ani 5, ani 3 nie miały juz nowych sssiadow),
+- z 6 przez 2 i 1 az do 0 (koniec przeszukiwania).

@@ -4,8 +4,9 @@ DirectoryIndex dh/index.html
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteRule ^/?wierzba/?$ dh/ [R=301,L]
-    RewriteRule ^/?wierzba/(.*)$ dh/$1 [R=301,L]
+    RewriteRule ^$ /~25_dawid/dh/ [R=301,L]
+    RewriteRule ^/?wierzba/?$ /~25_dawid/dh/ [R=301,L]
+    RewriteRule ^/?wierzba/(.*)$ /~25_dawid/dh/$1 [R=301,L]
 </IfModule>
 
 <Files "README.md">

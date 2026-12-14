@@ -14,8 +14,25 @@ R /dh/bin/
 R /.DS_Store
 R /dh/.DS_Store
 R /dh/web/.DS_Store
-# Preserve all other receiver-only files, including coursework and .noindex.
-P *
+# Preserve all explicitly listed server-only files below.
+# Preserve server-only database files and configuration absent from GitHub.
+P /dh/bazy-danych/
+P /dh/bazy-danych/*.php
+P /dh/bazy-danych/*.txt
+P /dh/bd2/
+P /dh/bd2/*.php
+P /dh/bd2/*.txt
+P /dh/**/*.env
+P /dh/**/*.pem
+P /dh/**/*.key
+P /dh/**/*.p12
+P /dh/**/*.pfx
+P /dh/studia/bazy-danych/
+P /dh/studia/bazy-danych/*.php
+P /dh/studia/bazy-danych/*.txt
+P /dh/studia/bd2/
+P /dh/studia/bd2/*.php
+P /dh/studia/bd2/*.txt
 # Do not upload local tooling metadata.
 - .vscode/
 - .github/
