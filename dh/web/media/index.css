@@ -20,14 +20,14 @@
     --radius-control: 999px;
 
     /* Compatibility aliases for existing component declarations */
-    --bg-color: var(--bg-page);
+    --bg-color: #ecefe8;
     --surface-color: var(--bg-card);
     --hover-bg: var(--bg-card-hover);
     --text-color: var(--text-main);
     --muted-color: var(--text-muted);
     --border-color: var(--border-subtle);
-    --link-color: var(--color-primary);
-    --link-hover: var(--color-primary-hover);
+    --link-color: #087a55;
+    --link-hover: #075d42;
     --accent-soft: var(--color-primary-soft);
     --accent-glow: var(--color-primary-glow);
     --radius: var(--radius-card);
@@ -36,6 +36,7 @@
 body.dark-theme {
     color-scheme: dark;
 
+    --bg-color: #101512;
     --bg-page: #101512;
     --bg-card: #171d19;
     --bg-card-hover: #1d251f;
@@ -43,11 +44,11 @@ body.dark-theme {
     --text-muted: #98a39d;
     --color-primary: #34d399;
     --color-primary-hover: #6ee7b7;
-    --color-primary-soft: #173628;
-    --color-primary-glow: rgba(52, 211, 153, 0.12);
+    --link-color: #34d399;
+    --link-hover: #6ee7b7;
+    --border-subtle: #242f28;
     --color-cta-accent: #f59e0b;
     --color-cta-text: #1f1405;
-    --border-subtle: #242f28;
     --shadow-card: 0 16px 38px rgba(0, 0, 0, 0.22);
 }
 
@@ -235,7 +236,7 @@ header p {
     align-items: center;
     gap: 1rem;
     margin-bottom: 0.5rem;
-    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-size: clamp(2.1rem, 5vw, 3rem);
     line-height: 1;
     gap: 1.25rem;
     margin-bottom: 0.8rem;
@@ -243,8 +244,8 @@ header p {
 
 .title-logo {
     flex-shrink: 0;
-    width: clamp(72px, 12vw, 112px);
-    height: clamp(72px, 12vw, 112px);
+    width: clamp(72px, 12vw, 128px);
+    height: clamp(72px, 12vw, 128px);
 }
 
 .directory-path {
@@ -507,8 +508,8 @@ h2 {
 
 .project-favorite {
     display: block;
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
     color: var(--link-color);
     fill: currentColor;
     fill-opacity: 1;
@@ -653,14 +654,14 @@ header h1 {
 }
 
 .page-title {
-    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-size: clamp(2.1rem, 5vw, 3rem);
     gap: 14px;
     margin-bottom: 6px;
 }
 
 .title-logo {
-    width: clamp(72px, 12vw, 112px);
-    height: clamp(72px, 12vw, 112px);
+    width: clamp(72px, 12vw, 128px);
+    height: clamp(72px, 12vw, 128px);
 }
 
 .profile-name {

@@ -276,7 +276,9 @@ render_index() {
     relative="${directory#"$PROJECT_ROOT"}"
     relative="${relative#/}"
     location="/"
-    [[ -z "$relative" ]] || location="$location$relative/"
+    server_path="~25_dawid/"
+    [[ -z "$relative" ]] || server_path="${server_path}${relative}/"
+    escaped_server_path="$(html_escape "$server_path")"
     cursor="$directory"
     while [[ "$cursor" != "$PROJECT_ROOT" ]]; do
         assets="../$assets"
@@ -290,7 +292,7 @@ $MARKER
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
-    <title>Franciszek Dawid</title>
+    <title>${escaped_server_path}</title>
     <link rel="author" type="text/plain" href="${assets}humans.txt">
     <link rel="icon" type="image/svg+xml" href="https://wierzba.wzks.uj.edu.pl/~25_dawid/dh/web/media/FD.svg">
     <link rel="stylesheet" href="${assets}dh/web/media/index.css">
@@ -305,9 +307,14 @@ HTML
         <div class="site-brand">
             <a class="brand-logo-link" href="./dh/index.html" aria-label="Strona główna"><img class="brand-logo" src="./dh/web/media/FD.svg" alt="Logo Franciszka Dawida" width="64" height="64"></a>
             <div>
-                <h1>Wierzba</h1>
-                <p>Katedra Lingwistyki Komputerowej · Uniwersytet Jagielloński</p>
-                <p><a href="mailto:admin@epi.uj.edu.pl">administrator: admin@epi.uj.edu.pl</a></p>
+                <h1>~25_dawid/</h1>
+                <pre class="wierzba-logo" aria-label="Wierzba">kontakt: franciszek.dawid@student.uj.edu.pl
+\_/\_/ |_|\___|_|  /___||_.__/ \__,_|
+                     / /
+                    / /_
+                   / /
+                  / /
+                 /_/</pre>
             </div>
         </div>
 HTML
@@ -316,7 +323,7 @@ HTML
         cat <<HTML
         <div class="site-brand folder-brand">
             <a class="brand-logo-link" href="${assets}dh/index.html" aria-label="Strona główna"><img class="brand-logo" src="${assets}dh/web/media/FD.svg" alt="Logo Franciszka Dawida" width="96" height="96"></a>
-            <h1>$(html_escape "$folder_name")</h1>
+            <h1><span>${escaped_server_path}</span></h1>
         </div>
 HTML
     fi

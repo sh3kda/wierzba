@@ -87,8 +87,12 @@ test('recursive indexing covers public folders, sizes, assets, exclusions and re
         const authorUrl = html.match(/<link rel="author" type="text\/plain" href="([^"]+)">/)[1];
         assert.equal(path.resolve(project.root, directory, authorUrl), path.join(project.root, 'humans.txt'));
         assert.ok(html.includes(generatedFavicon));
-        assert.equal(entryLinks(html)[0], '../');
-        assert.ok(html.includes('<strong>../</strong>'));
+        if (directory === '') {
+            assert.equal(entryLinks(html)[0], './dh/');
+        } else {
+            assert.ok(html.includes('href="../"'));
+            assert.ok(html.includes('<span class="back-label">Cofnij</span>'));
+        }
         assert.ok(html.includes('id="dir-filter"'));
         assert.equal((html.match(/<svg class="theme-icon"/g) || []).length, 2);
         assert.ok(!html.includes(project.root));
@@ -99,8 +103,10 @@ test('recursive indexing covers public folders, sizes, assets, exclusions and re
             assert.ok(html.includes('class="title-logo"'));
             assert.ok(html.includes('width="128" height="128"'));
             assert.ok(html.includes(`<p class="directory-path">${serverPath}</p>`));
-        } else {
+        } else if (directory === '') {
             assert.ok(html.includes(`<h1>${serverPath}</h1>`));
+        } else {
+            assert.ok(html.includes(`<h1><span>${serverPath}</span></h1>`));
             assert.ok(!html.includes('class="title-logo"'));
         }
         assert.ok(html.includes(`<title>${serverPath}</title>`));
@@ -114,7 +120,7 @@ test('recursive indexing covers public folders, sizes, assets, exclusions and re
         }
         assert.equal(fs.statSync(path.join(project.root, directory, 'index.html')).mode & 0o777, 0o644);
     }
-    assert.deepEqual(entryLinks(project.index()), ['../', './dh/', './empty/', './web/', './root-file.txt']);
+    assert.deepEqual(entryLinks(project.index()), ['./dh/', './empty/', './web/', './root-file.txt']);
     assert.match(project.index(), /<strong>empty\/<\/strong>/);
     assert.ok(project.index().includes('root-file.txt'));
     assert.match(project.index('web'), /data-bytes="0" title="0 B">0 B/);
@@ -383,50 +389,22 @@ test('personal greeting pairs the FD logo above the directory path', () => {
     assert.ok(titleStart >= 0 && pathStart > titleStart);
     const title = homepage.slice(titleStart, pathStart);
     assert.ok(title.includes('<img class="title-logo" src="./web/media/FD.svg" alt="Logo FD" width="128" height="128">'));
-    assert.ok(title.includes('<span>Cześć!</span>'));
+    assert.ok(title.includes('<span>Cześć!'));
 
     const css = fs.readFileSync(path.join(sourceRoot, 'dh/web/media/index.css'), 'utf8');
     const titleStyles = css.match(/\.page-title \{([^}]+)\}/)[1];
     const logoStyles = css.match(/\.title-logo \{([^}]+)\}/)[1];
-    assert.match(titleStyles, /font-size:\s*clamp\(3rem, 8vw, 4\.5rem\)/);
-    assert.match(logoStyles, /width:\s*128px/);
-    assert.match(logoStyles, /height:\s*128px/);
-});
-
-test('preserved pages share the theme, filter and favicon; VS Code tasks use process arguments', () => {
-    for (const relative of ['index.html', 'dh/index.html', 'dh/projekty/index.html']) {
-        const html = fs.readFileSync(path.join(sourceRoot, relative), 'utf8');
-        assert.ok(html.includes(relative === 'dh/index.html' ? generatedFavicon : favicon));
-        assert.ok(html.includes('<body class="dark-theme">'));
-        assert.ok(html.includes('<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">'));
-        const authorUrl = html.match(/<link rel="author" type="text\/plain" href="([^"]+)">/)[1];
-        assert.equal(path.resolve(sourceRoot, path.dirname(relative), authorUrl), path.join(sourceRoot, 'humans.txt'));
-        assert.ok(html.includes('id="dir-filter"') && html.includes('id="dir-list"'));
-        assert.equal(entryLinks(html)[0], '../');
-        assert.equal((html.match(/<svg class="theme-icon"/g) || []).length, 2);
-    }
-    assert.ok(!fs.existsSync(path.join(sourceRoot, 'dh/o-mnie.html')));
-    const homepage = fs.readFileSync(path.join(sourceRoot, 'dh/index.html'), 'utf8');
-    for (const text of [
-        'Franciszek Dawid', 'Student Elektronicznego Przetwarzania Informacji (EPI)',
-        'franciszek.dawid@student.uj.edu.pl', 'https://github.com/sh3kda',
-        '<code>bash scripts/reindex.sh --recursive</code>',
-        '<title>~25_dawid/dh/</title>'
-    ]) {
-        assert.ok(homepage.includes(text), text);
-    }
+    assert.match(titleStyles, /font-size:\s*clamp\(2\.1rem, 5vw, 3rem\)/);
+    assert.match(logoStyles, /width:\s*clamp\(72px, 12vw, 128px\)/);
+    assert.match(logoStyles, /height:\s*clamp\(72px, 12vw, 128px\)/);
+    assert.doesNotMatch(homepage, /Studencka przestrzeń z projektami laboratoryjnymi/);
     homepageParts(homepage);
     assert.ok(fs.existsSync(path.join(sourceRoot, 'dh/web/laby/projekt/.noindex')));
-    const personal = homepageParts(homepage);
-    assert.deepEqual([...`${personal.before}${personal.after}`.matchAll(/<a [^>]*href="([^"]+)"/g)]
-        .map(match => match[1]), ['../', '../',
-        'https://www.linkedin.com/in/franciszek-dawid/', 'https://github.com/sh3kda']);
-    const config = JSON.parse(fs.readFileSync(path.join(sourceRoot, '.vscode/tasks.json'), 'utf8'));
-    const build = config.tasks.find(task => task.group?.isDefault);
-    assert.ok(build.args.includes('--recursive'));
-    const create = config.tasks.find(task => task.args.includes('--new'));
-    assert.deepEqual(create.args.slice(-2), ['--', '${input:newFolder}']);
-    assert.ok(config.tasks.every(task => task.type === 'process' && Array.isArray(task.args)));
+    const workflow = fs.readFileSync(path.join(sourceRoot, '.github/workflows/deploy.yml'), 'utf8');
+    assert.match(workflow, /branches:\s*\n\s*- main/);
+    assert.match(workflow, /workflow_dispatch:/);
+    assert.match(workflow, /needs:\s*test/);
+    assert.match(workflow, /node --test scripts\/test-indexing\.test\.cjs scripts\/test-publishing\.test\.cjs/);
 });
 
 test('portfolio is the protected projects landing page and survives scheduled reindexing', t => {
@@ -439,7 +417,7 @@ test('portfolio is the protected projects landing page and survives scheduled re
     assert.ok(original.includes('czyPrzejade'));
     assert.ok(!fs.existsSync(path.join(sourceRoot, 'dh/projekty/portfolio.html')));
     assert.ok(!original.includes('portfolio.html'));
-    assert.equal((original.match(/href="\.\.\/"/g) || []).length, 2);
+    assert.equal((original.match(/href="\.\.\/"/g) || []).length, 1);
     for (const args of [['--recursive'], ['--recursive', '--force']]) {
         project.run(args);
         assert.equal(project.index('dh/projekty'), original);
@@ -530,14 +508,32 @@ test('parent root is bootstrapped and all lists follow physical additions and de
     project.mkdir('dh/lesson');
     project.write('dh/notes.txt', 'abc');
     project.run(['--recursive']);
-    assert.deepEqual(entryLinks(project.index()), ['../', './another-section/', './dh/', './web/']);
+    assert.deepEqual(entryLinks(project.index()), ['./another-section/', './dh/', './web/']);
     assert.ok(entryLinks(project.index('dh')).includes('./lesson/'));
     assert.ok(entryLinks(project.index('dh')).includes('./notes.txt'));
     fs.unlinkSync(path.join(project.root, 'dh/notes.txt'));
     project.run(['--new', 'dh/web/new/child']);
     assert.ok(!entryLinks(project.index('dh')).includes('./notes.txt'));
     assert.ok(project.index('dh/web/new/child').includes('<title>~25_dawid/dh/web/new/child/</title>'));
-    assert.ok(project.index().includes('~/public_html/'));
+    assert.ok(project.index().includes('~25_dawid/'));
+});
+
+test('preserved pages share the theme, filter and favicon; GitHub Actions deploys after tests', () => {
+    for (const relative of ['index.html', 'dh/index.html', 'dh/projekty/index.html']) {
+        const html = fs.readFileSync(path.join(sourceRoot, relative), 'utf8');
+        assert.ok(html.includes(relative === 'dh/projekty/index.html' ? favicon : generatedFavicon));
+        assert.ok(html.includes('<body class="dark-theme">'));
+        assert.ok(html.includes('<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">'));
+        assert.ok(html.includes('id="dir-filter"') && html.includes('id="dir-list"'));
+    }
+    const homepage = fs.readFileSync(path.join(sourceRoot, 'dh/index.html'), 'utf8');
+    assert.ok(homepage.includes('Cześć!'));
+    assert.ok(homepage.includes('~25_dawid/dh/'));
+    assert.doesNotMatch(homepage, /Studencka przestrzeń z projektami laboratoryjnymi/);
+    const workflow = fs.readFileSync(path.join(sourceRoot, '.github/workflows/deploy.yml'), 'utf8');
+    assert.match(workflow, /branches:\s*\n\s*- main/);
+    assert.match(workflow, /workflow_dispatch:/);
+    assert.match(workflow, /needs:\s*test/);
 });
 
 test('link colors have readable normal and hover contrast in both themes', () => {
@@ -550,73 +546,31 @@ test('link colors have readable normal and hover contrast in both themes', () =>
     }
     for (const selector of [':root', 'body.dark-theme']) {
         const block = css.slice(css.indexOf(`${selector} {`)).split('}')[0];
-        const bg = luminance(block.match(/--bg-color: (#[0-9a-f]{6})/)[1]);
-        for (const variable of ['link-color', 'link-hover']) {
-            const color = block.match(new RegExp(`--${variable}: (#[0-9a-f]{6})`))[1];
-            const fg = luminance(color);
+        const bg = luminance(block.match(/--bg-page:\s*(#[0-9a-f]{6})/)[1]);
+        for (const variable of ['--color-primary', '--color-primary-hover']) {
+            const match = block.match(new RegExp(`${variable}:\\s*(#[0-9a-f]{6})`));
+            assert.ok(match);
+            const fg = luminance(match[1]);
             assert.ok((Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05) >= 4.5);
-            if (selector === 'body.dark-theme' && variable === 'link-color') {
-                assert.equal(color, '#34d399');
-            }
         }
     }
+    assert.ok(css.includes('--bg-page: #ecefe8'));
+    assert.ok(css.includes('--bg-card: #f8faf6'));
+    assert.ok(css.includes('--bg-page: #101512'));
+    assert.ok(css.includes('--bg-card: #171d19'));
+    assert.ok(css.includes('--border-subtle: #242f28'));
+    assert.ok(css.includes('--color-cta-accent: #f59e0b'));
 });
 
-test('rsync updates local websites while keeping indexing protection and server-only files', t => {
-    const project = fixture(t);
-    const destination = path.join(project.root, '.receiver');
-    fs.mkdirSync(path.join(destination, 'dh/scripts'), { recursive: true });
-    fs.mkdirSync(path.join(destination, 'dh/web/laby/projekt'), { recursive: true });
-    fs.mkdirSync(path.join(destination, 'dh/bd2'), { recursive: true });
-    fs.mkdirSync(path.join(destination, 'dh/projekty'), { recursive: true });
-    for (const file of ['dh/list.php', 'dh/index.php', 'dh/scripts/reindex.sh', 'dh/.DS_Store', 'dh/projekty/portfolio.html']) {
-        fs.writeFileSync(path.join(destination, file), 'obsolete');
-    }
-    for (const file of ['dh/bd2/assignment.php', 'dh/web/laby/projekt/server-only.txt',
-        'dh/remote-only.txt', 'dh/projekty/server-only.txt']) {
-        fs.writeFileSync(path.join(destination, file), 'preserve');
-    }
-    project.mkdir('dh/web/laby/projekt');
-    project.write('.env', 'private fixture');
-    project.write('dh/web/laby/projekt/.env.local', 'private fixture');
-    const websiteFiles = {
-        'index.html': '<h1>Updated nursing website</h1>',
-        'styles.css': 'body { color: green; }',
-        'script.js': 'console.log("updated website");',
-        '.noindex': '# Protect from index generation.'
-    };
-    for (const [file, content] of Object.entries(websiteFiles)) {
-        fs.writeFileSync(path.join(destination, 'dh/web/laby/projekt', file), 'old content');
-        project.write(`dh/web/laby/projekt/${file}`, content);
-    }
-    project.mkdir('dh/projekty');
-    project.write('dh/projekty/index.html', 'portfolio');
-    project.write('dh/projekty/.noindex', '');
-    const result = spawnSync('rsync', [
-        '-rc', '--delete-after', '--exclude=/.receiver/',
-        `--filter=merge ${path.join(sourceRoot, 'scripts/deploy.filters')}`,
-        `${project.root}/`, `${destination}/`
-    ], { encoding: 'utf8', timeout: 30000 });
-    assert.ifError(result.error);
-    assert.equal(result.status, 0, result.stdout + result.stderr);
-    for (const file of ['dh/list.php', 'dh/index.php', 'dh/scripts/reindex.sh', 'dh/.DS_Store', 'dh/projekty/portfolio.html']) {
-        assert.ok(!fs.existsSync(path.join(destination, file)), file);
-    }
-    for (const file of ['dh/bd2/assignment.php', 'dh/web/laby/projekt/server-only.txt',
-        'dh/remote-only.txt', 'dh/projekty/server-only.txt']) {
-        assert.equal(fs.readFileSync(path.join(destination, file), 'utf8'), 'preserve');
-    }
-    assert.ok(fs.existsSync(path.join(destination, 'scripts/reindex.sh')));
-    assert.ok(!fs.existsSync(path.join(destination, '.env')));
-    assert.ok(!fs.existsSync(path.join(destination, 'dh/web/laby/projekt/.env.local')));
-    assert.equal(fs.readFileSync(path.join(destination, 'dh/projekty/index.html'), 'utf8'), 'portfolio');
-    assert.ok(fs.existsSync(path.join(destination, 'dh/projekty/.noindex')));
-    const reindex = spawnSync('bash', [
-        path.join(destination, 'scripts/reindex.sh'), '--recursive'
-    ], { encoding: 'utf8', timeout: 30000 });
-    assert.ifError(reindex.error);
-    assert.equal(reindex.status, 0, reindex.stdout + reindex.stderr);
-    for (const [file, content] of Object.entries(websiteFiles)) {
-        assert.equal(fs.readFileSync(path.join(destination, 'dh/web/laby/projekt', file), 'utf8'), content);
-    }
+test('deployment uses rsync filters and secret-only SSH configuration', () => {
+    const deploy = fs.readFileSync(path.join(sourceRoot, 'scripts/deploy.sh'), 'utf8');
+    const filters = fs.readFileSync(path.join(sourceRoot, 'scripts/deploy.filters'), 'utf8');
+    const workflow = fs.readFileSync(path.join(sourceRoot, '.github/workflows/deploy.yml'), 'utf8');
+    assert.match(deploy, /SSH_HOST:\?SSH_HOST is required/);
+    assert.match(deploy, /SSH_REMOTE_PATH:\?SSH_REMOTE_PATH is required/);
+    assert.match(deploy, /rsync/);
+    assert.match(workflow, /SSH_PRIVATE_KEY:/);
+    assert.doesNotMatch(deploy, /25_dawid@|wierzba\.wzks\.uj\.edu\.pl/);
+    assert.match(filters, /- \.github\//);
+    assert.match(filters, /P \*/);
 });

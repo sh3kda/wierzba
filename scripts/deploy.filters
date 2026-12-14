@@ -18,6 +18,7 @@ R /dh/web/.DS_Store
 P *
 # Do not upload local tooling metadata.
 - .vscode/
+- .github/
 - .git/
 - .DS_Store
 - .env
