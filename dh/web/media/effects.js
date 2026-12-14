@@ -7,9 +7,6 @@
         document.documentElement.classList.add('motion-ready');
 
         const revealTargets = document.querySelectorAll('header, .profile-links, main > section, footer');
-        revealTargets.forEach((element, index) => {
-            element.style.setProperty('--reveal-delay', `${Math.min(index * 55, 220)}ms`);
-        });
 
         if ('IntersectionObserver' in window) {
             const observer = new IntersectionObserver(entries => {

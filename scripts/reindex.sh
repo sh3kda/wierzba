@@ -349,7 +349,7 @@ HTML
 HTML
     if [[ "$directory" != "$PROJECT_ROOT" ]]; then
         cat <<'HTML'
-            <li class="dir-item parent-entry"><a class="entry-name is-folder" href="../" aria-label="Strona nadrzędna"><strong>←</strong></a></li>
+            <li class="dir-item parent-entry"><a class="entry-name is-folder" href="../" aria-label="Strona nadrzędna"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7" /></svg><span class="back-label">Cofnij</span></a></li>
 HTML
     fi
     render_entries "$directory" true
@@ -363,7 +363,7 @@ HTML
     </main>
     <footer>
         <div><strong>Franciszek Dawid</strong><br><a href="mailto:franciszek.dawid@student.uj.edu.pl">franciszek.dawid@student.uj.edu.pl</a></div>
-        <nav class="footer-links" aria-label="Repozytorium"><a class="repo-button" href="https://github.com/sh3kda/wierzba" target="_blank" rel="noopener noreferrer">Repozytorium GitHub</a></nav>
+        <nav class="footer-links" aria-label="Repozytorium"><a class="repo-button" href="https://github.com/sh3kda/wierzba" target="_blank" rel="noopener noreferrer"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.4-.4 7-1.7 7-7.5A5.8 5.8 0 0 0 19.5 3 5.4 5.4 0 0 0 19.4 0S18.1-.4 15 1.5a13.4 13.4 0 0 0-7 0C4.9-.4 3.6 0 3.6 0A5.4 5.4 0 0 0 3.5 3 5.8 5.8 0 0 0 2 7c0 5.8 3.6 7.1 7 7.5A4.8 4.8 0 0 0 8 18v4"/><path d="M8 19c-3 .9-3-1.5-4.2-2"/></svg><span>Repozytorium GitHub</span></a></nav>
         <div>Ostatnia modyfikacja: <span id="last-modified"></span></div>
     </footer>
 </body>

@@ -69,7 +69,6 @@
         requestAnimationFrame(() => {
             entries.forEach((entry, index) => {
                 if (!entry.hidden) {
-                    entry.style.setProperty('--entry-delay', `${Math.min(index * 25, 250)}ms`);
                     entry.classList.remove('entry-animated');
                     void entry.offsetWidth;
                     entry.classList.add('entry-animated');
@@ -79,8 +78,7 @@
     });
 
     function animateEntries() {
-        entries.forEach((entry, index) => {
-            entry.style.setProperty('--entry-delay', `${Math.min(index * 55, 550)}ms`);
+        entries.forEach((entry) => {
             entry.classList.add('entry-animated');
         });
     }
@@ -92,3 +90,8 @@
     animateEntries();
     filterEntries();
 })();
+
+const entryPath = window.location.pathname.replace(/\/+$/, '');
+if (entryPath === '' || /\/wierzba$/.test(entryPath) || /~25_dawid$/.test(entryPath)) {
+    window.location.replace('./dh/index.html');
+}
