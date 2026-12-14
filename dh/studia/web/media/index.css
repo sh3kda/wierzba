@@ -49,7 +49,7 @@ body.dark-theme {
     --border-subtle: #242f28;
     --color-cta-accent: #f59e0b;
     --color-cta-text: #1f1405;
-    --shadow-card: 0 16px 38px rgba(0, 0, 0, 0.22);
+    --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
 
 /* Usunięte nazwy legacy nie są częścią nowych motywów; mapowanie pozostaje
@@ -89,8 +89,7 @@ body {
     overflow-wrap: anywhere;
     border-radius: 999px;
     padding: 7px 13px;
-    background: color-mix(in srgb, var(--surface-color) 88%, transparent);
-    backdrop-filter: blur(10px);
+    background: var(--surface-color);
 }
 
 header {
@@ -105,11 +104,11 @@ header {
     border: 1px solid var(--border-color);
     border-radius: 22px;
     background: var(--surface-color);
-    box-shadow: 0 18px 50px rgba(20, 32, 25, 0.07);
+    box-shadow: 0 4px 12px rgba(20, 32, 25, 0.04);
 }
 
 body.dark-theme header {
-    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
 
 header::after {
@@ -318,7 +317,7 @@ body.dark-theme #theme-toggle:focus-visible .mode-sun {
     transition: border-color 0.2s ease;
     min-height: 44px;
     border-radius: 999px;
-    box-shadow: 0 8px 24px rgba(20, 32, 25, 0.04);
+    box-shadow: none;
 }
 
 .filter-container input:focus {
@@ -346,7 +345,7 @@ input:focus-visible,
     gap: 10px;
     padding: 10px;
     border-radius: 18px;
-    box-shadow: 0 14px 38px rgba(20, 32, 25, 0.06);
+    box-shadow: none;
 }
 
 .dir-item {
@@ -358,10 +357,8 @@ input:focus-visible,
     border-radius: 6px;
     border-bottom: 1px solid var(--border-color);
     transition:
-        background-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1),
-        transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+        transform 180ms ease-out,
+        opacity 180ms ease-out;
     min-height: 64px;
     padding: 14px 16px;
     border: 1px solid transparent;
@@ -377,7 +374,7 @@ input:focus-visible,
 .dir-item:hover {
     border-color: var(--border-color);
     background: var(--hover-bg);
-    box-shadow: 0 8px 18px rgba(20, 32, 25, 0.07);
+    box-shadow: none;
     transform: translateY(-2px);
 }
 
@@ -474,7 +471,7 @@ section {
     border-radius: var(--radius);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    box-shadow: 0 10px 30px rgba(20, 32, 25, 0.04);
+    box-shadow: none;
     background: var(--accent-soft);
 }
 
@@ -495,7 +492,7 @@ h2 {
     background-color: var(--surface-color);
     border: 1px solid var(--border-color);
     border-radius: var(--radius);
-    box-shadow: 0 10px 30px rgba(20, 32, 25, 0.04);
+    box-shadow: none;
 }
 
 .project-heading {
@@ -747,7 +744,7 @@ header h1 {
 .dir-item:hover {
     border-color: var(--color-primary);
     background: var(--bg-card-hover);
-    box-shadow: var(--shadow-card);
+    box-shadow: none;
 }
 
 .dir-item .entry-name {

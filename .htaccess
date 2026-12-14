@@ -1,19 +1,8 @@
-Header always set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet"
-
 DirectoryIndex dh/index.html
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteRule ^$ /~25_dawid/dh/ [R=301,L]
+    RewriteRule ^/?$ /~25_dawid/dh/ [R=301,L]
     RewriteRule ^/?wierzba/?$ /~25_dawid/dh/ [R=301,L]
     RewriteRule ^/?wierzba/(.*)$ /~25_dawid/dh/$1 [R=301,L]
 </IfModule>
-
-<Files "README.md">
-    ForceType text/plain
-    AddDefaultCharset UTF-8
-</Files>
-
-<FilesMatch "^(\.env($|\.)|\.git($|ignore$|modules$|attributes$|config$))">
-    Require all denied
-</FilesMatch>

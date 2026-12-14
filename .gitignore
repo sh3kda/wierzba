@@ -18,6 +18,6 @@ __pycache__/
 .godot/
 
 # Server-only database exercises stay on the website, not in GitHub.
-/dh/bazy-danych/
-/dh/bd2/*.php
-/dh/bd2/*.txt
+/dh/studia/bazy-danych/
+/dh/studia/bd2/*.php
+/dh/studia/bd2/*.txt

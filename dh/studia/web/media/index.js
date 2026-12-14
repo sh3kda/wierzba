@@ -66,14 +66,11 @@
 
     filterInput.addEventListener('input', () => {
         filterEntries();
-        requestAnimationFrame(() => {
-            entries.forEach((entry, index) => {
-                if (!entry.hidden) {
-                    entry.classList.remove('entry-animated');
-                    void entry.offsetWidth;
-                    entry.classList.add('entry-animated');
-                }
-            });
+        entries.forEach((entry) => {
+            if (!entry.hidden) {
+                entry.classList.remove('entry-animated');
+                entry.classList.add('entry-animated');
+            }
         });
     });
 

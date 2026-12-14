@@ -59,9 +59,12 @@ flock -w 120 9 || {
 
 chmod u+x "$remote_path"/scripts/*.sh
 find "$remote_path" -type d -exec chmod 701 {} +
-find "$remote_path/dh" -type f -exec chmod 604 {} +
-find "$remote_path/dh" -type d -exec chmod 701 {} +
+find "$remote_path" -type f -exec chmod 604 {} +
+chmod u+x "$remote_path"/scripts/*.sh
 bash "$remote_path/scripts/reindex.sh" --recursive
+find "$remote_path" -type d -exec chmod 701 {} +
+find "$remote_path" -type f -exec chmod 604 {} +
+chmod u+x "$remote_path"/scripts/*.sh
 
 git -C "$remote_path" --git-dir="$repository" --work-tree="$remote_path" \
     fetch --no-tags origin refs/heads/main:refs/remotes/origin/main

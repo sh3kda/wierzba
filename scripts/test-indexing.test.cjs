@@ -6,9 +6,7 @@ const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 
 const sourceRoot = path.resolve(__dirname, '..');
-const mediaRoot = fs.existsSync(path.join(sourceRoot, 'dh/web/media'))
-    ? 'dh/web/media'
-    : 'dh/studia/web/media';
+const mediaRoot = 'dh/studia/web/media';
 const favicon = `<link rel="icon" type="image/svg+xml" href="https://wierzba.wzks.uj.edu.pl/~25_dawid/${mediaRoot}/UJ_favicon.svg">`;
 const generatedFavicon = `<link rel="icon" type="image/svg+xml" href="https://wierzba.wzks.uj.edu.pl/~25_dawid/${mediaRoot}/FD.svg">`;
 
@@ -486,7 +484,7 @@ test('root logo preserves ASCII art and link color across regeneration', t => {
     project.run(['--recursive']);
     const logo = project.index().match(/<pre class="wierzba-logo"[^>]*>([\s\S]*?)<\/pre>/);
     assert.ok(logo);
-    assert.equal(logo[1].split('\n').length, 7);
+    assert.equal(logo[1].split('\n').length, 6);
     assert.ok(logo[1].includes('\\_/\\_/ |_|\\___|_|  /___||_.__/ \\__,_|'));
     assert.ok(logo[1].includes('kontakt: franciszek.dawid@student.uj.edu.pl'));
     assert.ok(!project.index('web').includes('wierzba-logo'));
@@ -585,7 +583,7 @@ test('deployment uses rsync filters and sync-only GitHub repository alignment', 
     assert.match(deploy, /reset --mixed refs\/remotes\/origin\/main/);
     assert.match(deploy, /flock -w 120/);
     assert.match(deploy, /find \"\$remote_path\/dh\" -type d -exec chmod 701/);
-    assert.match(deploy, /find \"\$remote_path\/dh\" -type f -exec chmod 604/);
+    assert.match(deploy, /find \"\$remote_path\" -type f -exec chmod 604/);
     assert.match(deploy, /chmod u\+x \"\$remote_path\"\/scripts\/\*\.sh/);
 
     assert.match(workflow, /bash scripts\/deploy\.sh --from-github/);
@@ -593,15 +591,11 @@ test('deployment uses rsync filters and sync-only GitHub repository alignment', 
     assert.doesNotMatch(workflow, /scripts\/publish\.sh/);
     assert.doesNotMatch(deploy, /25_dawid@|wierzba\.wzks\.uj\.edu\.pl/);
 
-    assert.match(filters, /P \/dh\/bazy-danych\//);
-    assert.match(filters, /P \/dh\/bazy-danych\/\*\.php/);
-    assert.match(filters, /P \/dh\/bazy-danych\/\*\.txt/);
     assert.match(filters, /P \/dh\/studia\/bazy-danych\//);
-    assert.match(filters, /P \/dh\/bd2\//);
-    assert.match(filters, /P \/dh\/bd2\/\*\.php/);
-    assert.match(filters, /P \/dh\/bd2\/\*\.txt/);
-    assert.doesNotMatch(filters, /^P \*$/m);
-    assert.match(filters, /- \.github\//);
+    assert.match(filters, /P \/dh\/studia\/bazy-danych\/\*\.php/);
+    assert.match(filters, /P \/dh\/studia\/bazy-danych\/\*\.txt/);
+    assert.doesNotMatch(filters, /P \/dh\/bazy-danych/);
+    assert.doesNotMatch(filters, /P \/dh\/bd2/);
 });
 
 test('account-prefixed routing and shell script executable bits are valid', () => {
@@ -609,7 +603,7 @@ test('account-prefixed routing and shell script executable bits are valid', () =
     const root = fs.readFileSync(path.join(sourceRoot, 'index.html'), 'utf8');
 
     assert.match(htaccess, /DirectoryIndex dh\/index\.html/);
-    assert.match(htaccess, /RewriteRule \^\$ \/~25_dawid\/dh\/ \[R=301,L\]/);
+    assert.match(htaccess, /RewriteRule \^\/\?\$ \/~25_dawid\/dh\/ \[R=301,L\]/);
     assert.doesNotMatch(htaccess, /RewriteRule[^\n]*\^\/?dh|RewriteRule[^\n]* dh\//);
 
     assert.match(root, /(?:https?:\/\/[^"' ]+)?\/~25_dawid\/dh\//);

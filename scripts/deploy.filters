@@ -1,38 +1,32 @@
 # Only these obsolete paths may be deleted on the receiver.
-R /dh/
 R /dh/web/
-R /dh/projekty/
-R /dh/projekty/portfolio.html
-R /dh/list.php
-R /dh/index.php
-R /dh/README.md
-R /dh/scripts/reindex.sh
-R /dh/scripts/test-indexing.test.cjs
-R /dh/scripts/
-R /dh/bin/gen-index
-R /dh/bin/
+R /dh/algorytmy/
+R /dh/bazy-danych/
+R /dh/bd2/
+R /dh/c++/
+R /dh/grafika/
+R /dh/java/
+R /dh/przyszlosc/
+R /dh/semantyka/
+R /dh/sys-op/
 R /.DS_Store
 R /dh/.DS_Store
-R /dh/web/.DS_Store
-# Preserve all explicitly listed server-only files below.
-# Preserve server-only database files and configuration absent from GitHub.
-P /dh/bazy-danych/
-P /dh/bazy-danych/*.php
-P /dh/bazy-danych/*.txt
-P /dh/bd2/
-P /dh/bd2/*.php
-P /dh/bd2/*.txt
-P /dh/**/*.env
-P /dh/**/*.pem
-P /dh/**/*.key
-P /dh/**/*.p12
-P /dh/**/*.pfx
+R /dh/studia/.DS_Store
+R /dh/projekty/.DS_Store
+
+# Preserve server-only database files absent from GitHub.
 P /dh/studia/bazy-danych/
 P /dh/studia/bazy-danych/*.php
 P /dh/studia/bazy-danych/*.txt
 P /dh/studia/bd2/
 P /dh/studia/bd2/*.php
 P /dh/studia/bd2/*.txt
+P /dh/studia/**/*.env
+P /dh/studia/**/*.pem
+P /dh/studia/**/*.key
+P /dh/studia/**/*.p12
+P /dh/studia/**/*.pfx
+
 # Do not upload local tooling metadata.
 - .vscode/
 - .github/

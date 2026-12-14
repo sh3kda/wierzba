@@ -28,12 +28,12 @@ repo_git merge-base --is-ancestor refs/remotes/origin/main HEAD ||
     die "GitHub ma obce zmiany. Uzgodnij historie recznie; nie wykonano force-push."
 
 bash "$SCRIPT_DIR/reindex.sh" --recursive
-repo_git rm -r --cached --ignore-unmatch -- dh/bazy-danych
+repo_git rm -r --cached --ignore-unmatch -- dh/studia/bazy-danych
 repo_git add -A -- .
 
 while IFS= read -r -d '' file; do
     case "/$file" in
-        */.env|*/.env.*|*.pem|*.key|*.p12|*.pfx|*.sqlite|*.sqlite3|*.db|*/.DS_Store|*/.vscode/*|*/.idea/*|/dh/bazy-danych/*.php|/dh/bazy-danych/*.txt|/dh/bd2/*.php|/dh/bd2/*.txt)
+        */.env|*/.env.*|*.pem|*.key|*.p12|*.pfx|*.sqlite|*.sqlite3|*.db|*/.DS_Store|*/.vscode/*|*/.idea/*|/dh/studia/bazy-danych/*.php|/dh/studia/bazy-danych/*.txt|/dh/studia/bd2/*.php|/dh/studia/bd2/*.txt)
             die "Niedozwolony plik w indeksie Git: $file"
             ;;
     esac
@@ -59,8 +59,7 @@ if repo_git diff --cached --quiet; then
 else
     status=$?
     [[ "$status" -eq 1 ]] || die "Nie udalo sie porownac indeksu Git."
-    repo_git commit -m "Update website snapshot" \
-        -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+    repo_git commit -m "Update website snapshot"
 fi
 
 if [[ "$(repo_git rev-parse HEAD)" != "$(repo_git rev-parse refs/remotes/origin/main)" ]]; then
