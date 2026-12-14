@@ -4,11 +4,12 @@ set -euo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 PROJECT_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd -P)"
 OPTIONS=(-rtc --delete-after --itemize-changes)
+MODE='dry-run'
 
 case "${1:---dry-run}" in
-    --dry-run) OPTIONS+=(--dry-run) ;; 
-    --apply) ;; 
-    *) printf 'Usage: bash scripts/deploy.sh [--dry-run|--apply]\n' >&2; exit 1 ;;
+    --dry-run) OPTIONS+=(--dry-run) ;;
+    --apply|--sync-only|--from-github) MODE='sync-only' ;;
+    *) printf 'Usage: bash scripts/deploy.sh [--dry-run|--apply|--sync-only|--from-github]\n' >&2; exit 1 ;;
 esac
 [[ $# -le 1 ]] || { printf 'Too many arguments.\n' >&2; exit 1; }
 
@@ -19,8 +20,9 @@ esac
 : "${SSH_PUBLISH_LOCK:?SSH_PUBLISH_LOCK is required}"
 
 SSH_TARGET="${SSH_USER}@${SSH_HOST}"
-SSH_OPTS=(-p "$SSH_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15)
-RSYNC_SSH="ssh ${SSH_OPTS[*]} -i ${DEPLOY_SSH_KEY:-$HOME/.ssh/deploy_ed25519}"
+SSH_KEY="${DEPLOY_SSH_KEY:-$HOME/.ssh/deploy_ed25519}"
+SSH_OPTS=(-p "$SSH_PORT" -i "$SSH_KEY" -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15)
+RSYNC_SSH="ssh ${SSH_OPTS[*]}"
 
 rsync "${OPTIONS[@]}" \
     --filter="merge $SCRIPT_DIR/deploy.filters" \
@@ -28,7 +30,43 @@ rsync "${OPTIONS[@]}" \
     -e "$RSYNC_SSH" \
     "$PROJECT_ROOT/" "$SSH_TARGET:$SSH_REMOTE_PATH/"
 
-if [[ "${1:---dry-run}" == --apply ]]; then
-    REMOTE_COMMAND="cd $(printf '%q' "$SSH_REMOTE_PATH") && bash scripts/publish.sh"
-    ssh "${SSH_OPTS[@]}" -i "${DEPLOY_SSH_KEY:-$HOME/.ssh/deploy_ed25519}" "$SSH_TARGET" "$REMOTE_COMMAND"
+if [[ "$MODE" == 'sync-only' ]]; then
+    ssh "${SSH_OPTS[@]}" "$SSH_TARGET" \
+        "bash -s -- $(printf '%q' "$SSH_REMOTE_PATH") $(printf '%q' "$SSH_PUBLISH_LOCK")" <<'REMOTE'
+set -euo pipefail
+export GIT_TERMINAL_PROMPT=0
+remote_path="$1"
+publish_lock="$2"
+state_dir="$HOME/.local/state/wierzba"
+repository="$state_dir/repository.git"
+
+[[ -d "$repository" ]] || {
+    printf 'Błąd synchronizacji: brak repozytorium serwerowego: %s\n' "$repository" >&2
+    exit 1
+}
+command -v flock >/dev/null || {
+    printf 'Błąd synchronizacji: wymagany jest flock\n' >&2
+    exit 1
+}
+
+exec 9>"$publish_lock"
+flock -w 120 9 || {
+    printf 'Błąd synchronizacji: blokada publikacji/synchronizacji jest zajęta\n' >&2
+    exit 1
+}
+
+bash "$remote_path/scripts/reindex.sh" --recursive
+
+git -C "$remote_path" --git-dir="$repository" --work-tree="$remote_path" \
+    fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+
+if ! git -C "$remote_path" --git-dir="$repository" --work-tree="$remote_path" \
+    merge-base --is-ancestor HEAD refs/remotes/origin/main; then
+    printf 'Błąd synchronizacji: HEAD serwera nie jest przodkiem origin/main; nie wykonano resetu\n' >&2
+    exit 1
+fi
+
+git -C "$remote_path" --git-dir="$repository" --work-tree="$remote_path" \
+    reset --mixed refs/remotes/origin/main
+REMOTE
 fi

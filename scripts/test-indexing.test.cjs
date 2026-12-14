@@ -562,15 +562,25 @@ test('link colors have readable normal and hover contrast in both themes', () =>
     assert.ok(css.includes('--color-cta-accent: #f59e0b'));
 });
 
-test('deployment uses rsync filters and secret-only SSH configuration', () => {
+test('deployment uses rsync filters and sync-only GitHub repository alignment', () => {
     const deploy = fs.readFileSync(path.join(sourceRoot, 'scripts/deploy.sh'), 'utf8');
     const filters = fs.readFileSync(path.join(sourceRoot, 'scripts/deploy.filters'), 'utf8');
     const workflow = fs.readFileSync(path.join(sourceRoot, '.github/workflows/deploy.yml'), 'utf8');
+
     assert.match(deploy, /SSH_HOST:\?SSH_HOST is required/);
     assert.match(deploy, /SSH_REMOTE_PATH:\?SSH_REMOTE_PATH is required/);
-    assert.match(deploy, /rsync/);
+    assert.match(deploy, /--from-github/);
+    assert.match(deploy, /reindex\.sh.*--recursive/);
+    assert.match(deploy, /fetch --no-tags origin refs\/heads\/main:refs\/remotes\/origin\/main/);
+    assert.match(deploy, /merge-base --is-ancestor HEAD refs\/remotes\/origin\/main/);
+    assert.match(deploy, /reset --mixed refs\/remotes\/origin\/main/);
+    assert.match(deploy, /flock -w 120/);
+
+    assert.match(workflow, /bash scripts\/deploy\.sh --from-github/);
     assert.match(workflow, /SSH_PRIVATE_KEY:/);
+    assert.doesNotMatch(workflow, /scripts\/publish\.sh/);
     assert.doesNotMatch(deploy, /25_dawid@|wierzba\.wzks\.uj\.edu\.pl/);
+
     assert.match(filters, /- \.github\//);
     assert.match(filters, /P \*/);
 });

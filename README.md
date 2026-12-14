@@ -26,7 +26,9 @@ Szczegóły autorskie i prawa są opisane w [`humans.txt`](humans.txt).
 bash scripts/reindex.sh --recursive          # odśwież indeksy
 bash scripts/reindex.sh --new -- dh/web/nowy-katalog
 bash scripts/deploy.sh --dry-run
-bash scripts/deploy.sh --apply
+bash scripts/deploy.sh --apply           # synchronizacja z GitHub: bez publish.sh
+bash scripts/deploy.sh --sync-only      # alias trybu synchronizacji z GitHub
+bash scripts/deploy.sh --from-github    # tryb używany przez GitHub Actions
 ```
 
 `reindex.sh --recursive` odświeża wszystkie publiczne indeksy. Chronione strony, które mają znacznik `DYNAMIC_LINKS_START`, zachowują własną treść i dostają tylko wygenerowaną listę katalogów.
@@ -58,3 +60,5 @@ node --test scripts/test-publishing.test.cjs
 ```
 
 `robots.txt` dotyczy sposobu indeksowania serwisu i nie zabezpiecza publicznych plików przed kopiowaniem. Każdy publiczny katalog powinien być traktowany jako dostępny dla odwiedzających.
+
+`deploy.sh --apply`, `--sync-only` i `--from-github` synchronizują pliki z lokalnego checkoutu GitHub i wyrównują serwerowy wskaźnik Git z `origin/main`; nie wywołują `publish.sh`. W GitHub Actions bramka testów działa przed synchronizacją. Serwerowy cron pozostaje mechanizmem backupu zmian wprowadzonych bezpośrednio na serwerze:

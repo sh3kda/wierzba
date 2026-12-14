@@ -48,7 +48,7 @@ jobs:
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
-      - name: Synchronize and publish
+      - name: Synchronize from GitHub
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_PORT: ${{ secrets.SSH_PORT }}
@@ -56,5 +56,5 @@ jobs:
           SSH_REMOTE_PATH: ${{ secrets.SSH_REMOTE_PATH }}
           SSH_PUBLISH_LOCK: ${{ secrets.SSH_PUBLISH_LOCK }}
         run: |
-          export RSYNC_RSH="ssh -p $SSH_PORT -i ~/.ssh/deploy_ed25519 -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15"
-          bash scripts/deploy.sh --apply
+          export DEPLOY_SSH_KEY="$HOME/.ssh/deploy_ed25519"
+          bash scripts/deploy.sh --from-github
