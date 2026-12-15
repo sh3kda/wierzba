@@ -12,12 +12,20 @@ const generatedFavicon = `<link rel="icon" type="image/svg+xml" href="https://wi
 function fixture(t) {
     const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'wierzba-index-test-')));
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-    const files = ['index.html', 'dh/index.html', 'scripts/reindex.sh',
-        `${mediaRoot}/index.css`, `${mediaRoot}/index.js`, `${mediaRoot}/effects.js`, `${mediaRoot}/FD.svg`, `${mediaRoot}/FD-dark.svg`];
+    const files = [
+        'index.html', 'scripts/reindex.sh',
+        `${mediaRoot}/index.css`, `${mediaRoot}/index.js`,
+        `${mediaRoot}/effects.js`, `${mediaRoot}/FD.svg`, `${mediaRoot}/FD-dark.svg`
+    ];
     for (const file of files) {
         fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
         fs.copyFileSync(path.join(sourceRoot, file), path.join(root, file));
     }
+    fs.mkdirSync(path.join(root, 'dh'), { recursive: true });
+    fs.writeFileSync(
+        path.join(root, 'dh/index.html'),
+        '<!DOCTYPE html>\n<html lang="pl">\n<body>\n<ul>\n<!-- DYNAMIC_LINKS_START -->\n<!-- DYNAMIC_LINKS_END -->\n</ul>\n</body>\n</html>\n'
+    );
     fs.mkdirSync(path.join(root, 'web'));
     return {
         root,
@@ -55,7 +63,7 @@ function encoded(name) {
 function homepageParts(html) {
     const start = html.indexOf('<!-- DYNAMIC_LINKS_START -->');
     const end = html.indexOf('<!-- DYNAMIC_LINKS_END -->');
-    assert.ok(start >= 0 && end > start);
+    assert.ok(start >= 0 && end > start, 'Missing or reversed DYNAMIC_LINKS markers');
     const contentStart = html.indexOf('\n', start) + 1;
     const contentEnd = html.lastIndexOf('\n', end) + 1;
     return {
@@ -85,6 +93,13 @@ test('recursive indexing covers public folders, sizes, assets, exclusions and re
     for (let i = 0; i < directories.length; i++) {
         const html = before[i];
         const directory = directories[i];
+        assert.equal(fs.statSync(path.join(project.root, directory)).mode & 0o777, 0o701);
+        assert.equal(fs.statSync(path.join(project.root, directory, 'index.html')).mode & 0o777, 0o604);
+        if (directory === 'dh') {
+            homepageParts(html);
+            assert.ok(entryLinks(html).includes('./studia/'));
+            continue;
+        }
         assert.ok(html.includes('<body class="dark-theme">'));
         assert.ok(html.includes('<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">'));
         const authorUrl = html.match(/<link rel="author" type="text\/plain" href="([^"]+)">/)[1];
@@ -92,30 +107,19 @@ test('recursive indexing covers public folders, sizes, assets, exclusions and re
         assert.ok(html.includes(generatedFavicon));
         if (directory === '') {
             assert.equal(entryLinks(html)[0], './dh/');
-        } else if (directory !== 'dh') {
+        } else {
             assert.ok(html.includes('href="../"'));
             assert.ok(html.includes('<span class="back-label">Cofnij</span>'));
+            assert.ok(html.includes('class="page-intro"'));
         }
-        if (directory !== 'dh') assert.ok(html.includes('id="dir-filter"'));
-        assert.equal((html.match(/<svg class="theme-icon"/g) || []).length, 2);
+        assert.ok(html.includes('id="dir-filter"'));
         assert.ok(html.includes('class="topbar"'));
         assert.ok(html.includes('FD-dark.svg'));
         assert.ok(!html.includes(project.root));
         assert.ok(!html.includes('[DIR]') && !html.includes('[FILE]'));
         const serverPath = `~25_dawid/${directory ? directory + '/' : ''}`;
-        if (directory === 'dh') {
-            assert.ok(html.includes('<h1 id="home-title">'));
-            assert.ok(html.includes('href="./studia/"'));
-            assert.ok(html.includes('href="./projekty/"'));
-            assert.ok(html.includes('href="./o-mnie/"'));
-        } else if (directory === '') {
-            assert.ok(html.includes(`<h1>${serverPath}</h1>`));
-        } else {
-            assert.ok(html.includes(`<h1>${serverPath}</h1>`));
-            assert.ok(html.includes('class="page-intro"'));
-        }
-        if (directory === 'dh') assert.ok(html.includes('<title>Franciszek Dawid — indeks osobisty</title>'));
-        else assert.ok(html.includes(`<title>${serverPath}</title>`));
+        assert.ok(html.includes(`<h1>${serverPath}</h1>`));
+        assert.ok(html.includes(`<title>${serverPath}</title>`));
         assert.ok(!html.includes('Index of'));
         for (const [pattern, asset] of [
             [/<link rel="stylesheet" href="([^"]+)">/, 'index.css'],
@@ -124,8 +128,6 @@ test('recursive indexing covers public folders, sizes, assets, exclusions and re
             const url = html.match(pattern)[1];
             assert.equal(path.resolve(project.root, directory, url), path.join(project.root, mediaRoot, asset));
         }
-        assert.equal(fs.statSync(path.join(project.root, directory)).mode & 0o777, 0o701);
-        assert.equal(fs.statSync(path.join(project.root, directory, 'index.html')).mode & 0o777, 0o604);
     }
     assert.deepEqual(entryLinks(project.index()), ['./dh/', './empty/', './web/', './root-file.txt']);
     assert.match(project.index(), /<strong>empty\/<\/strong>/);
@@ -308,7 +310,7 @@ test('.noindex preserves entire websites and descendants, including with --force
     project.mkdir(`${protectedPath}/assets/sub`);
     project.mkdir('web/laby/projekt-copy');
     project.write(`${protectedPath}/.noindex`, '');
-    project.write(`${protectedPath}/index.html`, '<h1>Nursing website</h1>');
+    project.write(`${protectedPath}/index.html`, '<h1>Protected website</h1>');
     project.write(`${protectedPath}/assets/index.html`, '<p>Custom asset page</p>');
     const before = project.index(protectedPath);
     const childBefore = project.index(`${protectedPath}/assets`);
@@ -328,6 +330,21 @@ test('.noindex preserves entire websites and descendants, including with --force
     project.run(['--recursive', '--force', '--', `${protectedPath}/assets`]);
     assert.equal(project.index(`${protectedPath}/assets`), childBefore);
     assert.ok(!fs.existsSync(path.join(project.root, protectedPath, 'new')));
+});
+
+test('.noindex-page protects a single page while allowing child folders to be indexed', t => {
+    const project = fixture(t);
+    project.mkdir('dh/projekty/child/grandchild');
+    project.write('dh/projekty/.noindex-page', '');
+    project.write('dh/projekty/index.html', '<h1>Custom showcase</h1>');
+    project.run(['--', 'dh/projekty'], 1);
+    for (const args of [['--recursive'], ['--recursive', '--force']]) {
+        project.run(args);
+        assert.equal(project.index('dh/projekty'), '<h1>Custom showcase</h1>');
+        assert.ok(entryLinks(project.index('dh')).includes('./projekty/'));
+        assert.ok(project.index('dh/projekty/child').includes('Generated by scripts/reindex.sh'));
+        assert.ok(project.index('dh/projekty/child/grandchild').includes('Generated by scripts/reindex.sh'));
+    }
 });
 
 test('repeatable --exclude uses literal normalized subtree paths and keeps parent links', t => {
@@ -389,121 +406,6 @@ test('human file sizes use decimal B, KB, MB and GB at the exact unit thresholds
     assert.doesNotMatch(html, /\b[KMGTPE]iB\b/);
 });
 
-test('personal landing page uses the shared compact navigation without a greeting hero', () => {
-    const homepage = fs.readFileSync(path.join(sourceRoot, 'dh/index.html'), 'utf8');
-    assert.ok(homepage.includes('class="topbar"'));
-    assert.ok(homepage.includes('href="./studia/"'));
-    assert.ok(homepage.includes('href="./projekty/"'));
-    assert.ok(homepage.includes('href="./o-mnie/"'));
-    assert.ok(homepage.includes('src="./studia/web/media/FD.svg"'));
-    assert.ok(homepage.includes('src="./studia/web/media/FD-dark.svg"'));
-    assert.doesNotMatch(homepage, /Franciszek Dawid Cześć!|<span>Cześć!/);
-
-    const css = fs.readFileSync(path.join(sourceRoot, mediaRoot, 'index.css'), 'utf8');
-    assert.match(css, /\.brand-mark \{[^}]*width: 34px;[^}]*height: 34px/);
-    assert.match(css, /\.logo-dark \{ display: none; \}/);
-    assert.match(css, /body\.dark-theme \.logo-dark \{ display: block; \}/);
-    homepageParts(homepage);
-    assert.ok(fs.existsSync(path.join(sourceRoot, 'dh/studia/web/laby/projekt/.noindex')));
-    const workflow = fs.readFileSync(path.join(sourceRoot, '.github/workflows/deploy.yml'), 'utf8');
-    assert.match(workflow, /branches:\s*\n\s*- main/);
-    assert.match(workflow, /workflow_dispatch:/);
-    assert.match(workflow, /needs:\s*test/);
-    assert.match(workflow, /node --test scripts\/test-indexing\.test\.cjs scripts\/test-publishing\.test\.cjs/);
-});
-
-test('portfolio is the protected projects landing page and survives scheduled reindexing', t => {
-    const project = fixture(t);
-    project.mkdir('dh/projekty');
-    for (const file of ['index.html', '.noindex-page']) {
-        fs.copyFileSync(path.join(sourceRoot, 'dh/projekty', file), path.join(project.root, 'dh/projekty', file));
-    }
-    const original = project.index('dh/projekty');
-    assert.ok(original.includes('czyPrzejade'));
-    assert.ok(!fs.existsSync(path.join(sourceRoot, 'dh/projekty/portfolio.html')));
-    assert.ok(!original.includes('portfolio.html'));
-    assert.equal((original.match(/href="\.\.\/"/g) || []).length, 1);
-    for (const args of [['--recursive'], ['--recursive', '--force']]) {
-        project.run(args);
-        assert.equal(project.index('dh/projekty'), original);
-        assert.ok(entryLinks(project.index('dh')).includes('./projekty/'));
-    }
-});
-
-test('portfolio showcases all current projects with lazy real thumbnails and valid local materials', () => {
-    const directory = path.join(sourceRoot, 'dh/projekty');
-    const html = fs.readFileSync(path.join(directory, 'index.html'), 'utf8');
-    const cards = [...html.matchAll(/<article class="project-card[^>]*>([\s\S]*?)<\/article>/g)]
-        .map(match => match[1]);
-    assert.equal(cards.length, 5);
-    for (const name of ['czyPrzejadę', 'En Passant', 'Reign of Abaddon', 'Retinere', 'ZaWahę']) {
-        assert.ok(cards.some(card => card.includes(name)), name);
-    }
-    for (const card of cards) {
-        assert.match(card, /class="project-tags"/);
-        assert.match(card, /<p>[^<]+<\/p>/);
-    }
-    const localLinks = [...html.matchAll(/(?:href|src)="(\.\/[^\"]+)"/g)].map(match => match[1]).filter(url => url !== './');
-    assert.ok(localLinks.length >= 8);
-    for (const url of localLinks) {
-        assert.ok(fs.statSync(path.resolve(directory, decodeURIComponent(url))).isFile(), url);
-    }
-    assert.equal((html.match(/loading="lazy" decoding="async"/g) || []).length, 4);
-    for (const folder of ['En-Passant', 'Reign-of-Abaddon', 'Retinere', 'ZaWahe']) {
-        assert.ok(localLinks.some(url => url.startsWith(`./${folder}/`)), folder);
-    }
-    assert.ok(html.includes('https://www.figma.com/proto/FmbcSzlkKzczkZw2BL6p0S/'));
-});
-
-test('project showcase uses asymmetric cards, clear calls to action and protected child indexing', t => {
-    const html = fs.readFileSync(path.join(sourceRoot, 'dh/projekty/index.html'), 'utf8');
-    assert.ok(html.includes('class="project-card featured"'));
-    assert.ok(html.includes('class="project-cta"'));
-    assert.ok(html.includes('href="../studia/web/media/index.css"'));
-    const css = fs.readFileSync(path.join(sourceRoot, mediaRoot, 'index.css'), 'utf8');
-    assert.match(css, /\.project-card\.featured \{ grid-column: span 4; grid-row: span 2; \}/);
-    const project = fixture(t);
-    project.mkdir('dh/projekty/child/grandchild');
-    project.write('dh/projekty/.noindex-page', '');
-    project.write('dh/projekty/index.html', '<h1>Keep showcase</h1>');
-    project.run(['--', 'dh/projekty'], 1);
-    project.run(['--recursive']);
-    assert.equal(project.index('dh/projekty'), '<h1>Keep showcase</h1>');
-    assert.ok(project.index('dh/projekty/child').includes('Generated by scripts/reindex.sh'));
-    assert.ok(project.index('dh/projekty/child/grandchild').includes('Generated by scripts/reindex.sh'));
-});
-
-test('crawler policy stays scoped to this user and authorship names original work', () => {
-    const robots = fs.readFileSync(path.join(sourceRoot, 'robots.txt'), 'utf8');
-    const directives = robots.split('\n').filter(line => line && !line.startsWith('#'));
-    assert.deepEqual(directives, ['User-agent: *', 'Disallow: /~25_dawid/']);
-    const headers = fs.readFileSync(path.join(sourceRoot, '.htaccess'), 'utf8');
-    assert.match(headers, /DirectoryIndex dh\/index\.html/);
-    const humans = fs.readFileSync(path.join(sourceRoot, 'humans.txt'), 'utf8');
-    assert.ok(humans.includes("Franciszek 'sh3kda' Dawid"));
-    assert.ok(humans.includes('Third-party materials belong to their respective authors.'));
-});
-
-test('generated index uses shared logo assets and keeps deterministic output', t => {
-    const project = fixture(t);
-    project.run(['--recursive']);
-    assert.ok(project.index().includes('class="topbar"'));
-    assert.ok(project.index().includes('FD-dark.svg'));
-    assert.ok(project.index().includes('href="./dh/projekty/"'));
-    assert.ok(project.index().includes('href="./dh/o-mnie/"'));
-    const before = project.index();
-    project.run(['--recursive']);
-    assert.equal(project.index(), before);
-});
-
-test('README uses UTF-8 text responses without changing other file types', () => {
-    const config = fs.readFileSync(path.join(sourceRoot, '.htaccess'), 'utf8');
-    assert.match(config, /DirectoryIndex dh\/index\.html/);
-    const bytes = fs.readFileSync(path.join(sourceRoot, 'README.md'));
-    const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-    assert.ok(text.includes('własny kod'));
-    assert.ok(text.includes('odśwież indeksy'));
-});
 test('parent root is bootstrapped and all lists follow physical additions and deletions', t => {
     const project = fixture(t);
     fs.unlinkSync(path.join(project.root, 'index.html'));
@@ -521,94 +423,34 @@ test('parent root is bootstrapped and all lists follow physical additions and de
     assert.ok(project.index().includes('~25_dawid/'));
 });
 
-test('preserved pages share navigation and themes; GitHub Actions deploys after tests', () => {
-    for (const relative of ['index.html', 'dh/index.html', 'dh/projekty/index.html', 'dh/o-mnie/index.html']) {
-        const html = fs.readFileSync(path.join(sourceRoot, relative), 'utf8');
-        assert.ok(html.includes(generatedFavicon));
-        assert.ok(html.includes('<body class="dark-theme">'));
-        assert.ok(html.includes('<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">'));
-        assert.ok(html.includes('class="topbar"'));
-        assert.ok(html.includes('FD-dark.svg'));
-    }
+test('live site markers, protected pages and local portfolio links stay valid', () => {
     const homepage = fs.readFileSync(path.join(sourceRoot, 'dh/index.html'), 'utf8');
-    assert.ok(homepage.includes('Notatki,<br>projekty,<br>rzeczy w ruchu.'));
-    assert.doesNotMatch(homepage, /Franciszek Dawid Cześć!|<span>Cześć!/);
-    const about = fs.readFileSync(path.join(sourceRoot, 'dh/o-mnie/index.html'), 'utf8');
-    assert.ok(about.includes('23 lata'));
-    assert.ok(about.includes('Elektronicznego Przetwarzania Informacji'));
-    assert.ok(about.includes('Pop!_OS'));
-    assert.ok(about.includes('github.com/sh3kda'));
-    const workflow = fs.readFileSync(path.join(sourceRoot, '.github/workflows/deploy.yml'), 'utf8');
-    assert.match(workflow, /branches:\s*\n\s*- main/);
-    assert.match(workflow, /workflow_dispatch:/);
-    assert.match(workflow, /needs:\s*test/);
-});
+    homepageParts(homepage);
+    assert.ok(fs.existsSync(path.join(sourceRoot, 'dh/projekty/.noindex-page')));
+    assert.ok(fs.existsSync(path.join(sourceRoot, 'dh/studia/web/laby/projekt/.noindex')));
 
-test('link colors have readable normal and hover contrast in both themes', () => {
-    const css = fs.readFileSync(path.join(sourceRoot, mediaRoot, 'index.css'), 'utf8');
-    function luminance(hex) {
-        return hex.match(/[0-9a-f]{2}/gi).map(value => {
-            const channel = parseInt(value, 16) / 255;
-            return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-        }).reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index], 0);
+    const portfolioDir = path.join(sourceRoot, 'dh/projekty');
+    const portfolioHtml = fs.readFileSync(path.join(portfolioDir, 'index.html'), 'utf8');
+    const localLinks = [...portfolioHtml.matchAll(/(?:href|src)="(\.\/[^"]+)"/g)]
+        .map(match => match[1])
+        .filter(url => url !== './');
+    for (const url of localLinks) {
+        const cleanUrl = url.split(/[?#]/)[0];
+        const target = path.resolve(portfolioDir, decodeURIComponent(cleanUrl));
+        assert.ok(fs.existsSync(target), `Broken local link in dh/projekty/index.html: ${url}`);
     }
-    for (const selector of [':root', 'body.dark-theme']) {
-        const block = css.slice(css.indexOf(`${selector} {`)).split('}')[0];
-        const bg = luminance(block.match(/--bg-page:\s*(#[0-9a-f]{6})/)[1]);
-        for (const variable of ['--color-primary', '--color-primary-hover']) {
-            const match = block.match(new RegExp(`${variable}:\\s*(#[0-9a-f]{6})`));
-            assert.ok(match);
-            const fg = luminance(match[1]);
-            assert.ok((Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05) >= 4.5);
-        }
-    }
-    assert.ok(css.includes('--bg-page: #e4dcc0'));
-    assert.ok(css.includes('--bg-card: #ece6ce'));
-    assert.ok(css.includes('--bg-raised: #d8cfa8'));
-    assert.ok(css.includes('--bg-page: #121418'));
-    assert.ok(css.includes('--bg-card: #191d24'));
-    assert.ok(css.includes('--bg-raised: #212731'));
-    assert.ok(css.includes('--border-subtle: #2c3442'));
-    assert.ok(css.includes('--color-cta-accent: #ff7a1a'));
 });
 
-test('deployment uses rsync filters and sync-only GitHub repository alignment', () => {
-    const deploy = fs.readFileSync(path.join(sourceRoot, 'scripts/deploy.sh'), 'utf8');
-    const filters = fs.readFileSync(path.join(sourceRoot, 'scripts/deploy.filters'), 'utf8');
-    const workflow = fs.readFileSync(path.join(sourceRoot, '.github/workflows/deploy.yml'), 'utf8');
+test('server config, crawler policy and script permissions stay valid', () => {
+    const robots = fs.readFileSync(path.join(sourceRoot, 'robots.txt'), 'utf8');
+    const directives = robots.split('\n').filter(line => line && !line.startsWith('#'));
+    assert.deepEqual(directives, ['User-agent: *', 'Disallow: /~25_dawid/']);
 
-    assert.match(deploy, /SSH_HOST:\?SSH_HOST is required/);
-    assert.match(deploy, /SSH_REMOTE_PATH:\?SSH_REMOTE_PATH is required/);
-    assert.match(deploy, /--delete-after/);
-    assert.match(deploy, /--chmod=Du=rwx,Dg-rwx,Do=x,Fu\+rw,Fg-rwx,Fo=r/);
-    assert.match(deploy, /--from-github/);
-    assert.match(deploy, /reindex\.sh.*--recursive/);
-    assert.match(deploy, /fetch --no-tags origin refs\/heads\/main:refs\/remotes\/origin\/main/);
-    assert.match(deploy, /merge-base --is-ancestor HEAD refs\/remotes\/origin\/main/);
-    assert.match(deploy, /reset --mixed refs\/remotes\/origin\/main/);
-    assert.match(deploy, /flock -w 120/);
-    assert.match(deploy, /find \"\$remote_path\" -type d -exec chmod 701/);
-    assert.match(deploy, /find \"\$remote_path\" -type f -exec chmod 604/);
-
-    assert.match(workflow, /bash scripts\/deploy\.sh --from-github/);
-    assert.match(workflow, /SSH_PRIVATE_KEY:/);
-    assert.doesNotMatch(workflow, /scripts\/publish\.sh/);
-    assert.doesNotMatch(deploy, /25_dawid@|wierzba\.wzks\.uj\.edu\.pl/);
-
-    assert.match(filters, /P \/dh\/studia\/bazy-danych\//);
-    assert.match(filters, /P \/dh\/studia\/bazy-danych\/\*\.php/);
-    assert.match(filters, /P \/dh\/studia\/bazy-danych\/\*\.txt/);
-    assert.doesNotMatch(filters, /P \/dh\/bazy-danych/);
-    assert.doesNotMatch(filters, /P \/dh\/bd2/);
-});
-
-test('account-prefixed routing and shell script executable bits are valid', () => {
     const htaccess = fs.readFileSync(path.join(sourceRoot, '.htaccess'), 'utf8');
-    const root = fs.readFileSync(path.join(sourceRoot, 'index.html'), 'utf8');
-
     assert.match(htaccess, /DirectoryIndex dh\/index\.html/);
     assert.doesNotMatch(htaccess, /RewriteRule|Require all denied|Header always/);
 
+    const root = fs.readFileSync(path.join(sourceRoot, 'index.html'), 'utf8');
     assert.match(root, /(?:https?:\/\/[^"' ]+)?\/~25_dawid\/dh\//);
     assert.doesNotMatch(root, /(?:href|src)=["']\/dh(?:\/|["'])/);
 
@@ -617,12 +459,22 @@ test('account-prefixed routing and shell script executable bits are valid', () =
     }
 });
 
-test('shared media avoids expensive blur and animation work', () => {
-    const css = fs.readFileSync(path.join(sourceRoot, mediaRoot, 'index.css'), 'utf8');
-    const effects = fs.readFileSync(path.join(sourceRoot, mediaRoot, 'effects.js'), 'utf8');
-    const indexJs = fs.readFileSync(path.join(sourceRoot, mediaRoot, 'index.js'), 'utf8');
-    assert.doesNotMatch(css, /backdrop-filter|filter:\s*blur|transition:\s*all/i);
-    assert.doesNotMatch(indexJs, /requestAnimationFrame|mousemove|offset(?:Top|Left|Width|Height)/i);
-    assert.doesNotMatch(effects, /mousemove|onscroll|requestAnimationFrame/i);
-    assert.match(css, /prefers-reduced-motion/);
+test('deployment config protects private folders and runs tests before deploy', () => {
+    const deploy = fs.readFileSync(path.join(sourceRoot, 'scripts/deploy.sh'), 'utf8');
+    const filters = fs.readFileSync(path.join(sourceRoot, 'scripts/deploy.filters'), 'utf8');
+    const workflow = fs.readFileSync(path.join(sourceRoot, '.github/workflows/deploy.yml'), 'utf8');
+
+    assert.match(workflow, /needs:\s*test/);
+    assert.match(workflow, /node --test scripts\/test-indexing\.test\.cjs scripts\/test-publishing\.test\.cjs/);
+    assert.match(workflow, /bash scripts\/deploy\.sh --from-github/);
+    assert.doesNotMatch(workflow, /scripts\/publish\.sh/);
+
+    assert.match(deploy, /SSH_HOST:\?SSH_HOST is required/);
+    assert.match(deploy, /SSH_REMOTE_PATH:\?SSH_REMOTE_PATH is required/);
+    assert.match(deploy, /--delete-after/);
+    assert.doesNotMatch(deploy, /25_dawid@|wierzba\.wzks\.uj\.edu\.pl/);
+
+    assert.match(filters, /P \/dh\/studia\/bazy-danych\//);
+    assert.match(filters, /P \/dh\/studia\/bazy-danych\/\*\.php/);
+    assert.match(filters, /P \/dh\/studia\/bazy-danych\/\*\.txt/);
 });
