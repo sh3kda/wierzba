@@ -348,13 +348,13 @@ ${root_redirect}
                     <circle cx="12" cy="12" r="5"></circle>
                     <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
                 </svg>
-                <span>dzie&#324;</span>
+                <span>noc</span>
             </span>
             <span class="theme-mode mode-moon" aria-hidden="true">
                 <svg class="theme-icon" width="18" height="18" viewBox="0 0 24 24" focusable="false">
                     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                 </svg>
-                <span>noc</span>
+                <span>dzie&#324;</span>
             </span>
                 </button>
             </div>
