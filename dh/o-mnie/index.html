@@ -11,6 +11,146 @@
     <link rel="stylesheet" href="../studia/web/media/index.css">
     <script src="../studia/web/media/index.js" defer></script>
     <script src="../studia/web/media/effects.js" defer></script>
+    <style>
+        /* Kontener na track + strzałki na środku wysokości */
+        .deck-stage {
+            position: relative;
+        }
+
+        .deck-track {
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-x pan-y;
+            cursor: grab;
+        }
+
+        .deck-track.is-dragging {
+            cursor: grabbing;
+            scroll-snap-type: none;
+            user-select: none;
+        }
+
+        .deck-panel {
+            scroll-snap-align: center;
+        }
+
+        /* Strzałki na środku wysokości karty */
+        .deck-stage .deck-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 20;
+            width: 48px;
+            height: 48px;
+            border-radius: 999px;
+            display: grid;
+            place-items: center;
+            font-size: 1.25rem;
+            background: rgba(18, 20, 24, 0.82);
+            color: #f4f6fa;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(8px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+            cursor: pointer;
+            transition: transform 0.18s ease, background 0.18s ease, opacity 0.18s ease;
+        }
+
+        .deck-stage .deck-arrow:hover:not(:disabled) {
+            background: rgba(34, 38, 46, 0.95);
+            transform: translateY(-50%) scale(1.06);
+        }
+
+        .deck-stage .deck-arrow:disabled {
+            opacity: 0.25;
+            pointer-events: none;
+        }
+
+        #deck-prev {
+            left: 12px;
+        }
+
+        #deck-next {
+            right: 12px;
+        }
+
+        /* Większe pola na zdjęcia */
+        .panel-gallery {
+            display: grid;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        }
+
+        .panel-gallery--2 {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+
+        .panel-gallery--3,
+        .panel-gallery--4 {
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        }
+
+        .photo-slot {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .photo-slot img {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            min-height: 220px;
+            object-fit: cover;
+            border-radius: 12px;
+            display: block;
+        }
+
+        .photo-slot figcaption {
+            font-size: 0.875rem;
+            opacity: 0.78;
+        }
+
+        /* Języki w sekcji Profil */
+        .profile-languages {
+            margin-top: 1.5rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .profile-languages h3 {
+            font-size: 1rem;
+            margin-bottom: 0.65rem;
+        }
+
+        @media (max-width: 640px) {
+            .deck-stage .deck-arrow {
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+
+            #deck-prev {
+                left: 6px;
+            }
+
+            #deck-next {
+                right: 6px;
+            }
+
+            .panel-gallery,
+            .panel-gallery--2,
+            .panel-gallery--3,
+            .panel-gallery--4 {
+                grid-template-columns: 1fr;
+            }
+
+            .photo-slot img {
+                min-height: 200px;
+            }
+        }
+    </style>
 </head>
 <body class="dark-theme">
     <header class="site-header">
@@ -45,281 +185,280 @@
                 <nav class="deck-nav" aria-label="Sekcje profilu">
                     <button type="button" class="deck-nav__btn is-active" data-index="0">01 Profil</button>
                     <button type="button" class="deck-nav__btn" data-index="1">02 Doświadczenie</button>
-                    <button type="button" class="deck-nav__btn" data-index="2">03 Wystąpienia</button>
-                    <button type="button" class="deck-nav__btn" data-index="3">04 Edukacja</button>
-                    <button type="button" class="deck-nav__btn" data-index="4">05 Certyfikaty</button>
-                    <button type="button" class="deck-nav__btn" data-index="5">06 Wolontariat</button>
-                    <button type="button" class="deck-nav__btn" data-index="6">07 Języki i hobby</button>
+                    <button type="button" class="deck-nav__btn" data-index="2">03 Edukacja</button>
+                    <button type="button" class="deck-nav__btn" data-index="3">04 Certyfikaty</button>
+                    <button type="button" class="deck-nav__btn" data-index="4">05 Wolontariat</button>
+                    <button type="button" class="deck-nav__btn" data-index="5">06 Wystąpienia</button>
+                    <button type="button" class="deck-nav__btn" data-index="6">07 Hobby</button>
                 </nav>
                 <div class="deck-controls">
-                    <button type="button" id="deck-prev" class="deck-arrow" aria-label="Poprzedni panel">←</button>
                     <span class="deck-counter" id="deck-counter" aria-live="polite">01 / 07</span>
-                    <button type="button" id="deck-next" class="deck-arrow" aria-label="Następny panel">→</button>
                 </div>
             </div>
 
-            <div class="deck-track" id="deck-track">
+            <div class="deck-stage">
+                <button type="button" id="deck-prev" class="deck-arrow" aria-label="Poprzedni panel">←</button>
+                <button type="button" id="deck-next" class="deck-arrow" aria-label="Następny panel">→</button>
 
-                <!-- 01: PROFIL -->
-                <article class="about-card deck-panel is-active" data-panel="0" aria-labelledby="panel-0-title">
-                    <div class="panel-body">
-                        <p class="eyebrow">01 — PROFIL I STACK</p>
-                        <h2 id="panel-0-title">Franciszek Dawid<span aria-hidden="true">.</span></h2>
-                        <p class="panel-lead">Student Elektronicznego Przetwarzania Informacji (EPI) na Uniwersytecie Jagiellońskim. Fullstack &amp; Backend Developer (Java, Spring Boot, Angular) — otwarty na role Junior oraz staże.</p>
-                        <p>Posiadam solidne doświadczenie frontendowe w nowoczesnych frameworkach (React, Svelte, Angular), a obecnie koncentruję swój rozwój na backendzie w ekosystemie <strong>Java i Spring Boot</strong>. Buduję kompletne aplikacje webowe w duecie z <strong>Angularem</strong>, rozwijając je o praktyczne integracje z AI oraz lokalnymi modelami LLM.</p>
-                        <p>Dzięki ukończonym studiom z dziennikarstwa i komunikacji społecznej patrzę na oprogramowanie nie tylko przez pryzmat kodu, ale również użyteczności, jasnej komunikacji oraz wpływu interfejsu na zachowania użytkowników.</p>
-                        <ul class="about-list" aria-label="Główne technologie">
-                            <li>Java / Spring Boot</li>
-                            <li>Angular</li>
-                            <li>AI &amp; Local LLMs</li>
-                            <li>Fullstack Web</li>
-                            <li>Linux · Pop!_OS</li>
-                            <li>macOS</li>
-                        </ul>
-                    </div>
-                    <div class="panel-gallery panel-gallery--2">
-                        <figure class="photo-slot">
-                            <img src="../studia/web/media/about/profil-1.jpg" alt="Franciszek Dawid" loading="lazy">
-                            <figcaption>Franciszek Dawid — portret</figcaption>
-                        </figure>
-                        <figure class="photo-slot">
-                            <img src="../studia/web/media/about/profil-2.jpg" alt="Stanowisko pracy" loading="lazy">
-                            <figcaption>Stanowisko pracy — Linux Pop!_OS</figcaption>
-                        </figure>
-                    </div>
-                </article>
+                <div class="deck-track" id="deck-track">
 
-                <!-- 02: DOŚWIADCZENIE -->
-                <article class="about-card deck-panel" data-panel="1" aria-labelledby="panel-1-title">
-                    <div class="panel-body">
-                        <p class="eyebrow">02 — DOŚWIADCZENIE</p>
-                        <h2 id="panel-1-title">Doświadczenie zawodowe i projektowe</h2>
+                    <!-- 01: PROFIL + JĘZYKI -->
+                    <article class="about-card deck-panel is-active" data-panel="0" aria-labelledby="panel-0-title">
+                        <div class="panel-body">
+                            <p class="eyebrow">01 — PROFIL, STACK I JĘZYKI</p>
+                            <h2 id="panel-0-title">Franciszek Dawid<span aria-hidden="true">.</span></h2>
+                            <p class="panel-lead">Student Elektronicznego Przetwarzania Informacji (EPI) na Uniwersytecie Jagiellońskim. Fullstack &amp; Backend Developer (Java, Spring Boot, Angular) — otwarty na role Junior oraz staże.</p>
+                            <p>Posiadam solidne doświadczenie frontendowe w nowoczesnych frameworkach (React, Svelte, Angular), a obecnie koncentruję swój rozwój na backendzie w ekosystemie <strong>Java i Spring Boot</strong>. Buduję kompletne aplikacje webowe w duecie z <strong>Angularem</strong>, rozwijając je o praktyczne integracje z AI oraz lokalnymi modelami LLM.</p>
+                            <p>Dzięki ukończonym studiom z dziennikarstwa i komunikacji społecznej patrzę na oprogramowanie nie tylko przez pryzmat kodu, ale również użyteczności, jasnej komunikacji oraz wpływu interfejsu na zachowania użytkowników.</p>
+                            <ul class="about-list" aria-label="Główne technologie">
+                                <li>Java / Spring Boot</li>
+                                <li>Angular</li>
+                                <li>AI &amp; Local LLMs</li>
+                                <li>Fullstack Web</li>
+                                <li>Linux · Pop!_OS</li>
+                                <li>macOS</li>
+                            </ul>
 
-                        <div class="timeline-item">
-                            <h3>Full Stack Developer &amp; Technical Lead — GonsiorHack</h3>
-                            <p class="item-meta">Październik 2025 – obecnie · Kraków (zdalnie) · Kolektyw studencki / Freelance</p>
-                            <p>Odpowiadam za architekturę techniczną oraz koordynację prac programistycznych w kolektywie. Projektuję logikę backendową i tworzę stabilne prototypy aplikacji w ramach hackathonów oraz projektów komercyjnych. Główny stack technologiczny: <strong>Java, Spring Boot, Angular</strong>.</p>
-                        </div>
-
-                        <div class="timeline-item">
-                            <h3>E-commerce Specialist — RW HUNT</h3>
-                            <p class="item-meta">Listopad 2023 – luty 2024 · Wieliczka (stacjonarnie)</p>
-                            <p>Kompleksowe wdrożenie i administracja sklepu internetowego <strong>RWHunt.pl</strong> w oparciu o platformę <strong>PrestaShop</strong>. Zarządzanie katalogiem produktów, standaryzacja danych magazynowych, publikacja treści oraz prowadzenie spójnej komunikacji w mediach społecznościowych.</p>
-                        </div>
-
-                        <div class="timeline-item">
-                            <h3>Praktykant redakcyjny — Gazeta Wyborcza</h3>
-                            <p class="item-meta">Praktyki · Media cyfrowe</p>
-                            <p>Wsparcie redakcji internetowej: przygotowywanie materiałów do publikacji online, weryfikacja faktów (fact-checking) oraz praca z tekstem pod presją czasu.</p>
-                        </div>
-                    </div>
-                    <div class="panel-gallery panel-gallery--3">
-                        <figure class="photo-slot">
-                            <img src="../studia/web/media/about/praca-gonsiorhack.jpg" alt="GonsiorHack hackathon" loading="lazy">
-                            <figcaption>GonsiorHack — praca podczas hackathonu</figcaption>
-                        </figure>
-                        <figure class="photo-slot">
-                            <img src="../studia/web/media/about/praca-rwhunt.jpg" alt="Sklep RWHunt.pl" loading="lazy">
-                            <figcaption>Sklep RWHunt.pl (PrestaShop)</figcaption>
-                        </figure>
-                        <figure class="photo-slot">
-                            <img src="../studia/web/media/about/praca-wyborcza.jpg" alt="Praktyki w Gazecie Wyborczej" loading="lazy">
-                            <figcaption>Praktyki — Gazeta Wyborcza</figcaption>
-                        </figure>
-                    </div>
-                </article>
-
-                <!-- 03: WYSTĄPIENIA I KONFERENCJE -->
-                <article class="about-card deck-panel" data-panel="2" aria-labelledby="panel-2-title">
-                    <div class="panel-body">
-                        <p class="eyebrow">03 — WYSTĄPIENIA I KONFERENCJE</p>
-                        <h2 id="panel-2-title">Wystąpienia publiczne i konferencje</h2>
-
-                        <div class="timeline-item">
-                            <h3>Prelegent — Dzień Absolwenta</h3>
-                            <p class="item-meta">Wystąpienie gościnne · Kompetencje przyszłości i rozwój AI</p>
-                            <p>Wygłosiłem prelekcję poświęconą <strong>kluczowym kompetencjom na rynku pracy, kierunkom rozwoju sztucznej inteligencji oraz praktycznej adaptacji do automatyzacji</strong>. Przedstawiłem konkretne przykłady wykorzystania narzędzi AI w codziennej pracy i budowania przewagi zawodowej.</p>
-                            <div class="quick-link-list">
-                                <a class="project-cta" href="#LINK-DO-PREZENTACJI" target="_blank" rel="noopener noreferrer">Zobacz prezentację ↗</a>
+                            <div class="profile-languages">
+                                <h3>Języki obce</h3>
+                                <ul class="lang-list">
+                                    <li><strong>Polski</strong> — ojczysty</li>
+                                    <li><strong>Angielski</strong> — C1</li>
+                                    <li><strong>Rosyjski</strong> — poziom komunikatywny (w trakcie rozwoju)</li>
+                                    <li><strong>Francuski</strong> — podstawowy</li>
+                                </ul>
                             </div>
                         </div>
-
-                        <div class="timeline-item">
-                            <h3>Zaproszony gość — Konferencja „Media przyszłości”</h3>
-                            <p class="item-meta">Uniwersytet Warszawski · Na zaproszenie Fundacji</p>
-                            <p>Udział w panelach dyskusyjnych dotyczących etyki, nowych technologii i przyszłości ekosystemu cyfrowego. Szczególną uwagę poświęciłem zagadnieniu <strong>przeciwdziałania monopolizacji rynku technologicznego</strong> w kontekście dynamicznego rozwoju AI i koncentracji kapitału w rękach największych podmiotów.</p>
+                        <div class="panel-gallery panel-gallery--2">
+                            <figure class="photo-slot">
+                                <img src="https://picsum.photos/seed/fd-profil-1/900/600" alt="Franciszek Dawid" loading="lazy">
+                                <figcaption>Franciszek Dawid — portret</figcaption>
+                            </figure>
+                            <figure class="photo-slot">
+                                <img src="https://picsum.photos/seed/fd-profil-2/900/600" alt="Stanowisko pracy" loading="lazy">
+                                <figcaption>Stanowisko pracy — Linux Pop!_OS</figcaption>
+                            </figure>
                         </div>
-                    </div>
-                    <div class="panel-gallery panel-gallery--3">
-                        <figure class="photo-slot">
-                            <img src="../studia/web/media/about/event-absolwent-1.jpg" alt="Wystąpienie na Dniu Absolwenta" loading="lazy">
-                            <figcaption>Dzień Absolwenta — prelekcja o AI</figcaption>
-                        </figure>
-                        <figure class="photo-slot">
-                            <img src="../studia/web/media/about/event-absolwent-2.jpg" alt="Rozmowy po wystąpieniu" loading="lazy">
-                            <figcaption>Dyskusje po wystąpieniu</figcaption>
-                        </figure>
-                        <figure class="photo-slot">
-                            <img src="../studia/web/media/about/event-uw-media.jpg" alt="Konferencja Media przyszłości UW" loading="lazy">
-                            <figcaption>„Media przyszłości” — Uniwersytet Warszawski</figcaption>
-                        </figure>
-                    </div>
-                </article>
+                    </article>
 
-                <!-- 04: EDUKACJA I PRACA NAUKOWA -->
-                <article class="about-card deck-panel" data-panel="3" aria-labelledby="panel-3-title">
-                    <div class="panel-body">
-                        <p class="eyebrow">04 — EDUKACJA I BADANIA</p>
-                        <h2 id="panel-3-title">Wykształcenie i działalność badawcza</h2>
+                    <!-- 02: DOŚWIADCZENIE -->
+                    <article class="about-card deck-panel" data-panel="1" aria-labelledby="panel-1-title">
+                        <div class="panel-body">
+                            <p class="eyebrow">02 — DOŚWIADCZENIE</p>
+                            <h2 id="panel-1-title">Doświadczenie zawodowe i projektowe</h2>
 
-                        <div class="timeline-item">
-                            <h3>Elektroniczne Przetwarzanie Informacji (EPI)</h3>
-                            <p class="item-meta">Uniwersytet Jagielloński · W trakcie</p>
-                            <p>Kierunek łączący programowanie, inżynierię aplikacji webowych, projektowanie baz danych oraz architekturę informacji.</p>
+                            <div class="timeline-item">
+                                <h3>Full Stack Developer &amp; Technical Lead — GonsiorHack</h3>
+                                <p class="item-meta">Październik 2025 – obecnie · Kraków (zdalnie) · Kolektyw studencki / Freelance</p>
+                                <p>Odpowiadam za architekturę techniczną oraz koordynację prac programistycznych w kolektywie. Projektuję logikę backendową i tworzę stabilne prototypy aplikacji w ramach hackathonów oraz projektów komercyjnych. Główny stack technologiczny: <strong>Java, Spring Boot, Angular</strong>.</p>
+                            </div>
+
+                            <div class="timeline-item">
+                                <h3>E-commerce Specialist — RW HUNT</h3>
+                                <p class="item-meta">Listopad 2023 – luty 2024 · Wieliczka (stacjonarnie)</p>
+                                <p>Kompleksowe wdrożenie i administracja sklepu internetowego <strong>RWHunt.pl</strong> w oparciu o platformę <strong>PrestaShop</strong>. Zarządzanie katalogiem produktów, standaryzacja danych magazynowych, publikacja treści oraz prowadzenie spójnej komunikacji w mediach społecznościowych.</p>
+                            </div>
                         </div>
-
-                        <div class="timeline-item">
-                            <h3>Dziennikarstwo i komunikacja społeczna (spec. Marketing i PR)</h3>
-                            <p class="item-meta">Studia I stopnia · WZiKS UJ · Obrona: 30.06.2025</p>
-                            <p><strong>Praca licencjacka:</strong> <em>„Toksyczna komunikacja w grach multiplayer: perspektywa polskiego gracza”</em> (promotor: dr Roksana Gloc).</p>
-                            <p>Badanie (80 stron) analizowało toksyczność jako zjawisko systemowe, wynikające z konstrukcji <strong>interfejsów, mechanik rywalizacji, systemów moderacji oraz norm społeczności</strong>. Przeprowadziłem autorskie badania ilościowe (ankiety) i jakościowe (grupy fokusowe), klasyfikując wzorce zachowań oraz strategie radzenia sobie użytkowników.</p>
+                        <div class="panel-gallery panel-gallery--2">
+                            <figure class="photo-slot">
+                                <img src="https://picsum.photos/seed/fd-gonsiorhack/900/600" alt="GonsiorHack hackathon" loading="lazy">
+                                <figcaption>GonsiorHack — praca podczas hackathonu</figcaption>
+                            </figure>
+                            <figure class="photo-slot">
+                                <img src="https://picsum.photos/seed/fd-rwhunt/900/600" alt="Sklep RWHunt.pl" loading="lazy">
+                                <figcaption>Sklep RWHunt.pl (PrestaShop)</figcaption>
+                            </figure>
                         </div>
-                    </div>
-                    <div class="panel-gallery panel-gallery--2">
-                        <figure class="photo-slot">
-                            <img src="../studia/web/media/about/edu-obrona.jpg" alt="Obrona pracy licencjackiej" loading="lazy">
-                            <figcaption>Obrona pracy licencjackiej — czerwiec 2025</figcaption>
-                        </figure>
-                        <figure class="photo-slot">
-                            <img src="../studia/web/media/about/edu-praca.jpg" alt="Praca licencjacka" loading="lazy">
-                            <figcaption>Badania nad komunikacją w grach multiplayer</figcaption>
-                        </figure>
-                    </div>
-                </article>
+                    </article>
 
-                <!-- 05: CERTYFIKATY -->
-                <article class="about-card deck-panel" data-panel="4" aria-labelledby="panel-4-title">
-                    <div class="panel-body">
-                        <p class="eyebrow">05 — CERTYFIKATY</p>
-                        <h2 id="panel-4-title">Certyfikaty i szkolenia</h2>
-                        <ul class="cert-list">
-                            <li>
-                                <strong>Start with Bielik AI</strong> — PFR · 11.2026<br>
-                                Wdrażanie lokalnych modeli LLM, praca z polskim modelem Bielik oraz praktyczne zastosowania AI.
-                            </li>
-                            <li>
-                                <strong>Introduction to Data Science</strong> — IE University · 09.2026 · ID: OA-2026-0913003189910<br>
-                                Podstawy Big Data, czyszczenie i przygotowanie danych (szum, wartości odstające, braki, duplikaty), statystyka i algorytmy.
-                            </li>
-                            <li>
-                                <strong>CSX Cybersecurity Fundamentals (CSXF)</strong> — AIP UJ · 10.2022<br>
-                                Podstawy cyberbezpieczeństwa, Cyber Threat Intelligence (CTI) oraz analiza wektorów ataków.
-                            </li>
-                            <li>
-                                <strong>Module CS M1: Programming (Level B – Intermediate)</strong> — ECCC · 01.2020 · ID: EAB-0771-B-60345<br>
-                                Programowanie na poziomie średniozaawansowanym.
-                            </li>
-                            <li>
-                                <strong>Logical &amp; Arithmetic Operators in C#. Classes and Methods</strong> — EMM consulting · 12.2019 · ID: 16/12/CC+/2019<br>
-                                Programowanie obiektowe (OOP), projektowanie klas i metod w języku C#.
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="panel-gallery panel-gallery--3">
-                        <figure class="photo-slot">
-                            <img src="../studia/web/media/about/cert-bielik.jpg" alt="Certyfikat Bielik AI" loading="lazy">
-                            <figcaption>PFR — Start with Bielik AI</figcaption>
-                        </figure>
-                        <figure class="photo-slot">
-                            <img src="../studia/web/media/about/cert-ie-ds.jpg" alt="Certyfikat IE University" loading="lazy">
-                            <figcaption>IE University — Data Science</figcaption>
-                        </figure>
-                        <figure class="photo-slot">
-                            <img src="../studia/web/media/about/cert-csxf.jpg" alt="Certyfikat CSXF" loading="lazy">
-                            <figcaption>AIP UJ — Cybersecurity Fundamentals</figcaption>
-                        </figure>
-                    </div>
-                </article>
+                    <!-- 03: EDUKACJA I PRACA NAUKOWA -->
+                    <article class="about-card deck-panel" data-panel="2" aria-labelledby="panel-2-title">
+                        <div class="panel-body">
+                            <p class="eyebrow">03 — EDUKACJA I BADANIA</p>
+                            <h2 id="panel-2-title">Wykształcenie i działalność badawcza</h2>
 
-                <!-- 06: WOLONTARIAT -->
-                <article class="about-card deck-panel" data-panel="5" aria-labelledby="panel-5-title">
-                    <div class="panel-body">
-                        <p class="eyebrow">06 — WOLONTARIAT</p>
-                        <h2 id="panel-5-title">Działalność społeczna — Towarzystwo „Muminki”</h2>
-                        <p class="item-meta">Kluczborskie Towarzystwo Pomocy Sprawnym Inaczej „Muminki” · Sekretarz Zarządu (11.2021 – 11.2023) oraz wieloletni koordynator</p>
-                        <p>Przez kilka lat organizowałem i prowadziłem wyjazdy oraz obozy integracyjne dla osób z niepełnosprawnościami. Odpowiadałem za logistykę i bezpieczeństwo wymagających aktywności — od wyjść w góry po wyjazdy do aquaparków, zapewniając dostępność atrakcji również osobom poruszającym się na wózkach.</p>
-                        <p>Swoją działalność rozpocząłem jako wolontariusz-opiekun, a następnie objąłem funkcję <strong>Sekretarza Zarządu</strong>. Nadzorowałem dokumentację formalną, protokoły, zgodność ze statutem oraz komunikację z instytucjami publicznymi, partnerami i rodzinami podopiecznych, zapewniając sprawne zaplecze organizacyjne całego zespołu.</p>
-                    </div>
-                    <div class="panel-gallery panel-gallery--4">
-                        <figure class="photo-slot">
-                            <img src="../studia/web/media/about/vol-gory.jpg" alt="Wyjście w góry" loading="lazy">
-                            <figcaption>Wyjścia w góry</figcaption>
-                        </figure>
-                        <figure class="photo-slot">
-                            <img src="../studia/web/media/about/vol-aquapark.jpg" alt="Aquapark z podopiecznymi" loading="lazy">
-                            <figcaption>Wyjazdy integracyjne — aquapark</figcaption>
-                        </figure>
-                        <figure class="photo-slot">
-                            <img src="../studia/web/media/about/vol-oboz.jpg" alt="Obóz integracyjny" loading="lazy">
-                            <figcaption>Obozy wyjazdowe</figcaption>
-                        </figure>
-                        <figure class="photo-slot">
-                            <img src="../studia/web/media/about/vol-organizacja.jpg" alt="Organizacja stowarzyszenia" loading="lazy">
-                            <figcaption>Zaplecze organizacyjne</figcaption>
-                        </figure>
-                    </div>
-                </article>
+                            <div class="timeline-item">
+                                <h3>Elektroniczne Przetwarzanie Informacji (EPI)</h3>
+                                <p class="item-meta">Uniwersytet Jagielloński · W trakcie</p>
+                                <p>Kierunek łączący programowanie, inżynierię aplikacji webowych, projektowanie baz danych oraz architekturę informacji.</p>
+                            </div>
 
-                <!-- 07: JĘZYKI I HOBBY -->
-                <article class="about-card deck-panel" data-panel="6" aria-labelledby="panel-6-title">
-                    <div class="panel-body">
-                        <p class="eyebrow">07 — JĘZYKI I PO GODZINACH</p>
-                        <h2 id="panel-6-title">Języki obce i zainteresowania</h2>
-
-                        <ul class="lang-list">
-                            <li><strong>Polski</strong> — ojczysty</li>
-                            <li><strong>Angielski</strong> — C1</li>
-                            <li><strong>Rosyjski</strong> — poziom komunikatywny (nadal się uczę)</li>
-                            <li><strong>Francuski</strong> — podstawowy</li>
-                        </ul>
-
-                        <p>Poza programowaniem stawiam na aktywność fizyczną: trenuję <strong>bouldering</strong>, wędruję po szlakach w <strong>Tatrach</strong> i ćwiczę na domowej siłowni. W wolnym czasie gram w <strong>szachy</strong> oraz śledzę rozgrywki <strong>esportowe</strong>, <strong>MMA</strong> i koszykówkę.</p>
-
-                        <ul class="about-list" aria-label="Zainteresowania">
-                            <li>Bouldering</li>
-                            <li>Tatry</li>
-                            <li>Trening siłowy</li>
-                            <li>Szachy</li>
-                            <li>Esport</li>
-                            <li>MMA</li>
-                        </ul>
-
-                        <div class="quick-link-list">
-                            <a class="project-cta" href="../projekty/">Projekty ↗</a>
-                            <a class="project-cta secondary" href="../studia/">Materiały ze studiów ↗</a>
-                            <a class="project-cta secondary" href="https://github.com/sh3kda" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                            <div class="timeline-item">
+                                <h3>Dziennikarstwo i komunikacja społeczna (spec. Marketing i PR)</h3>
+                                <p class="item-meta">Studia I stopnia · WZiKS UJ · Obrona: 30.06.2025</p>
+                                <p><strong>Praca licencjacka:</strong> <em>„Toksyczna komunikacja w grach multiplayer: perspektywa polskiego gracza”</em></p>
+                                <p>Badanie (80 stron) analizowało toksyczność jako zjawisko systemowe, wynikające z konstrukcji <strong>interfejsów, mechanik rywalizacji, systemów moderacji oraz norm społeczności</strong>. Przeprowadziłem autorskie badania ilościowe (ankiety) i jakościowe (grupy fokusowe), klasyfikując wzorce zachowań oraz strategie radzenia sobie użytkowników. Praca oceniona na 5,0, rekomendowana do publikacji.</p>
+                                <div class="quick-link-list">
+                                    <a class="project-cta" href="https://www.researchgate.net/publication/399218760_Toksyczna_komunikacja_w_grach_multiplayer_perspektywa_polskiego_gracza" target="_blank" rel="noopener noreferrer">Przeczytaj pracę na ResearchGate ↗</a>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                    <div class="panel-gallery panel-gallery--4">
-                        <figure class="photo-slot">
-                            <img src="../studia/web/media/about/hobby-tatry.jpg" alt="Tatry" loading="lazy">
-                            <figcaption>Tatry</figcaption>
-                        </figure>
-                        <figure class="photo-slot">
-                            <img src="../studia/web/media/about/hobby-bouldering.jpg" alt="Bouldering" loading="lazy">
-                            <figcaption>Bouldering</figcaption>
-                        </figure>
-                        <figure class="photo-slot">
-                            <img src="../studia/web/media/about/hobby-silownia.jpg" alt="Domowa siłownia" loading="lazy">
-                            <figcaption>Trening siłowy</figcaption>
-                        </figure>
-                        <figure class="photo-slot">
-                            <img src="../studia/web/media/about/hobby-szachy.jpg" alt="Szachy, esport, MMA" loading="lazy">
-                            <figcaption>Szachy, esport i MMA</figcaption>
-                        </figure>
-                    </div>
-                </article>
+                        <div class="panel-gallery panel-gallery--2">
+                            <figure class="photo-slot">
+                                <img src="https://picsum.photos/seed/fd-obrona/900/600" alt="Obrona pracy licencjackiej" loading="lazy">
+                                <figcaption>Obrona pracy licencjackiej — czerwiec 2025</figcaption>
+                            </figure>
+                            <figure class="photo-slot">
+                                <img src="https://picsum.photos/seed/fd-praca/900/600" alt="Praca licencjacka" loading="lazy">
+                                <figcaption>Badania nad komunikacją w grach multiplayer</figcaption>
+                            </figure>
+                        </div>
+                    </article>
 
+                    <!-- 04: CERTYFIKATY -->
+                    <article class="about-card deck-panel" data-panel="3" aria-labelledby="panel-3-title">
+                        <div class="panel-body">
+                            <p class="eyebrow">04 — CERTYFIKATY</p>
+                            <h2 id="panel-3-title">Certyfikaty i szkolenia</h2>
+                            <ul class="cert-list">
+                                <li>
+                                    <strong>Start with Bielik AI</strong> — PFR · 11.2026<br>
+                                    Wdrażanie lokalnych modeli LLM, praca z polskim modelem Bielik oraz praktyczne zastosowania AI.
+                                </li>
+                                <li>
+                                    <strong>Introduction to Data Science</strong> — IE University · 09.2026 · ID: OA-2026-0913003189910<br>
+                                    Podstawy Big Data, czyszczenie i przygotowanie danych (szum, wartości odstające, braki, duplikaty), statystyka i algorytmy.
+                                </li>
+                                <li>
+                                    <strong>CSX Cybersecurity Fundamentals (CSXF)</strong> — AIP UJ · 10.2022<br>
+                                    Podstawy cyberbezpieczeństwa, Cyber Threat Intelligence (CTI) oraz analiza wektorów ataków.
+                                </li>
+                                <li>
+                                    <strong>Module CS M1: Programming (Level B – Intermediate)</strong> — ECCC · 01.2020 · ID: EAB-0771-B-60345<br>
+                                    Programowanie na poziomie średniozaawansowanym.
+                                </li>
+                                <li>
+                                    <strong>Logical &amp; Arithmetic Operators in C#. Classes and Methods</strong> — EMM consulting · 12.2019 · ID: 16/12/CC+/2019<br>
+                                    Programowanie obiektowe (OOP), projektowanie klas i metod w języku C#.
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="panel-gallery panel-gallery--3">
+                            <figure class="photo-slot">
+                                <img src="https://picsum.photos/seed/fd-bielik/900/600" alt="Certyfikat Bielik AI" loading="lazy">
+                                <figcaption>PFR — Start with Bielik AI</figcaption>
+                            </figure>
+                            <figure class="photo-slot">
+                                <img src="https://picsum.photos/seed/fd-ie-ds/900/600" alt="Certyfikat IE University" loading="lazy">
+                                <figcaption>IE University — Data Science</figcaption>
+                            </figure>
+                            <figure class="photo-slot">
+                                <img src="https://picsum.photos/seed/fd-csxf/900/600" alt="Certyfikat CSXF" loading="lazy">
+                                <figcaption>AIP UJ — Cybersecurity Fundamentals</figcaption>
+                            </figure>
+                        </div>
+                    </article>
+
+                    <!-- 05: WOLONTARIAT -->
+                    <article class="about-card deck-panel" data-panel="4" aria-labelledby="panel-4-title">
+                        <div class="panel-body">
+                            <p class="eyebrow">05 — WOLONTARIAT</p>
+                            <h2 id="panel-4-title">Działalność społeczna — Towarzystwo „Muminki”</h2>
+                            <p class="item-meta">Kluczborskie Towarzystwo Pomocy Sprawnym Inaczej „Muminki” · Sekretarz Zarządu (11.2021 – 11.2023) oraz wieloletni koordynator</p>
+                            <p>Przez kilka lat organizowałem i prowadziłem wyjazdy oraz obozy integracyjne dla osób z niepełnosprawnościami. Odpowiadałem za logistykę i bezpieczeństwo wymagających aktywności — od wyjść w góry po wyjazdy do aquaparków, zapewniając dostępność atrakcji również osobom poruszającym się na wózkach.</p>
+                            <p>Swoją działalność rozpocząłem jako wolontariusz-opiekun, a następnie objąłem funkcję <strong>Sekretarza Zarządu</strong>. Nadzorowałem dokumentację formalną, protokoły, zgodność ze statutem oraz komunikację z instytucjami publicznymi, partnerami i rodzinami podopiecznych, zapewniając sprawne zaplecze organizacyjne całego zespołu.</p>
+                        </div>
+                        <div class="panel-gallery panel-gallery--4">
+                            <figure class="photo-slot">
+                                <img src="https://picsum.photos/seed/fd-vol-gory/900/600" alt="Wyjście w góry" loading="lazy">
+                                <figcaption>Wyjścia w góry</figcaption>
+                            </figure>
+                            <figure class="photo-slot">
+                                <img src="https://picsum.photos/seed/fd-vol-aqua/900/600" alt="Aquapark z podopiecznymi" loading="lazy">
+                                <figcaption>Wyjazdy integracyjne — aquapark</figcaption>
+                            </figure>
+                            <figure class="photo-slot">
+                                <img src="https://picsum.photos/seed/fd-vol-oboz/900/600" alt="Obóz integracyjny" loading="lazy">
+                                <figcaption>Obozy wyjazdowe</figcaption>
+                            </figure>
+                            <figure class="photo-slot">
+                                <img src="https://picsum.photos/seed/fd-vol-org/900/600" alt="Organizacja stowarzyszenia" loading="lazy">
+                                <figcaption>Zaplecze organizacyjne</figcaption>
+                            </figure>
+                        </div>
+                    </article>
+
+                    <!-- 06: WYSTĄPIENIA I KONFERENCJE -->
+                    <article class="about-card deck-panel" data-panel="5" aria-labelledby="panel-5-title">
+                        <div class="panel-body">
+                            <p class="eyebrow">06 — WYSTĄPIENIA I KONFERENCJE</p>
+                            <h2 id="panel-5-title">Wystąpienia publiczne i konferencje</h2>
+
+                            <div class="timeline-item">
+                                <h3>Prelegent — Dzień Absolwenta</h3>
+                                <p class="item-meta">Wystąpienie gościnne · Kompetencje przyszłości i rozwój AI</p>
+                                <p>Wygłosiłem prelekcję poświęconą <strong>kluczowym kompetencjom na rynku pracy, kierunkom rozwoju sztucznej inteligencji oraz praktycznej adaptacji do automatyzacji</strong>. Przedstawiłem konkretne przykłady wykorzystania narzędzi AI w codziennej pracy i budowania przewagi zawodowej.</p>
+                                <div class="quick-link-list">
+                                    <a class="project-cta" href="#LINK-DO-PREZENTACJI" target="_blank" rel="noopener noreferrer">Zobacz prezentację ↗</a>
+                                </div>
+                            </div>
+
+                            <div class="timeline-item">
+                                <h3>Konferencja „Media przyszłości”</h3>
+                                <p class="item-meta">Uniwersytet Warszawski · Na zaproszenie Fundacji</p>
+                                <p>Udział w panelach dyskusyjnych dotyczących etyki, nowych technologii i przyszłości ekosystemu cyfrowego. Szczególną uwagę poświęciłem zagadnieniu <strong>przeciwdziałania monopolizacji rynku technologicznego</strong> w kontekście dynamicznego rozwoju AI i koncentracji kapitału w rękach największych podmiotów.</p>
+                            </div>
+                        </div>
+                        <div class="panel-gallery panel-gallery--3">
+                            <figure class="photo-slot">
+                                <img src="https://picsum.photos/seed/fd-abs-1/900/600" alt="Wystąpienie na Dniu Absolwenta" loading="lazy">
+                                <figcaption>Dzień Absolwenta — prelekcja o AI</figcaption>
+                            </figure>
+                            <figure class="photo-slot">
+                                <img src="https://picsum.photos/seed/fd-abs-2/900/600" alt="Rozmowy po wystąpieniu" loading="lazy">
+                                <figcaption>Dyskusje po wystąpieniu</figcaption>
+                            </figure>
+                            <figure class="photo-slot">
+                                <img src="https://picsum.photos/seed/fd-uw-media/900/600" alt="Konferencja Media przyszłości UW" loading="lazy">
+                                <figcaption>„Media przyszłości” — Uniwersytet Warszawski</figcaption>
+                            </figure>
+                        </div>
+                    </article>
+
+                    <!-- 07: HOBBY -->
+                    <article class="about-card deck-panel" data-panel="6" aria-labelledby="panel-6-title">
+                        <div class="panel-body">
+                            <p class="eyebrow">07 — PO GODZINACH</p>
+                            <h2 id="panel-6-title">Zainteresowania</h2>
+
+                            <p>Poza programowaniem stawiam na aktywność fizyczną: trenuję <strong>bouldering</strong>, wędruję po szlakach w <strong>Tatrach</strong> i ćwiczę na domowej siłowni. W wolnym czasie gram w <strong>szachy</strong> oraz śledzę rozgrywki <strong>esportowe</strong>, <strong>MMA</strong> i koszykówkę.</p>
+
+                            <ul class="about-list" aria-label="Zainteresowania">
+                                <li>Bouldering</li>
+                                <li>Tatry</li>
+                                <li>Trening siłowy</li>
+                                <li>Szachy</li>
+                                <li>Esport</li>
+                                <li>MMA</li>
+                            </ul>
+
+                            <div class="quick-link-list">
+                                <a class="project-cta" href="../projekty/">Projekty ↗</a>
+                                <a class="project-cta secondary" href="../studia/">Materiały ze studiów ↗</a>
+                                <a class="project-cta secondary" href="https://github.com/sh3kda" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                            </div>
+                        </div>
+                        <div class="panel-gallery panel-gallery--4">
+                            <figure class="photo-slot">
+                                <img src="https://picsum.photos/seed/fd-tatry/900/600" alt="Tatry" loading="lazy">
+                                <figcaption>Tatry</figcaption>
+                            </figure>
+                            <figure class="photo-slot">
+                                <img src="https://picsum.photos/seed/fd-bouldering/900/600" alt="Bouldering" loading="lazy">
+                                <figcaption>Bouldering</figcaption>
+                            </figure>
+                            <figure class="photo-slot">
+                                <img src="https://picsum.photos/seed/fd-silownia/900/600" alt="Domowa siłownia" loading="lazy">
+                                <figcaption>Trening siłowy</figcaption>
+                            </figure>
+                            <figure class="photo-slot">
+                                <img src="https://picsum.photos/seed/fd-szachy/900/600" alt="Szachy, esport, MMA" loading="lazy">
+                                <figcaption>Szachy, esport i MMA</figcaption>
+                            </figure>
+                        </div>
+                    </article>
+
+                </div>
             </div>
         </section>
     </main>
@@ -382,6 +521,58 @@
                 if (e.key === 'ArrowRight') goToPanel(currentIndex + 1);
                 if (e.key === 'ArrowLeft') goToPanel(currentIndex - 1);
             });
+
+            // Obsługa przeciągania myszką (desktop)
+            let isDown = false;
+            let startX = 0;
+            let scrollLeft = 0;
+
+            track.addEventListener('mousedown', (e) => {
+                if (e.target.closest('a, button')) return;
+                isDown = true;
+                track.classList.add('is-dragging');
+                startX = e.pageX - track.offsetLeft;
+                scrollLeft = track.scrollLeft;
+            });
+
+            const stopDrag = () => {
+                if (!isDown) return;
+                isDown = false;
+                track.classList.remove('is-dragging');
+            };
+
+            track.addEventListener('mouseleave', stopDrag);
+            track.addEventListener('mouseup', stopDrag);
+            track.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                e.preventDefault();
+                const x = e.pageX - track.offsetLeft;
+                const walk = (x - startX) * 1.3;
+                track.scrollLeft = scrollLeft - walk;
+            });
+
+            // Obsługa gestu swipe na telefonie
+            let touchStartX = 0;
+            let touchStartY = 0;
+
+            track.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].clientX;
+                touchStartY = e.changedTouches[0].clientY;
+            }, { passive: true });
+
+            track.addEventListener('touchend', (e) => {
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                const dy = e.changedTouches[0].clientY - touchStartY;
+
+                // Przełącz kartę tylko jeśli ruch był wyraźnie poziomy
+                if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+                    if (dx < 0 && currentIndex < panels.length - 1) {
+                        goToPanel(currentIndex + 1);
+                    } else if (dx > 0 && currentIndex > 0) {
+                        goToPanel(currentIndex - 1);
+                    }
+                }
+            }, { passive: true });
 
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach((entry) => {
